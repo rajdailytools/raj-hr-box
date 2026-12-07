@@ -1,0 +1,6 @@
+{
+  "name": "RajHRBox",
+  "description": "Free online HR tools for employee management, HR document generation, attendance tracking, recruitment calculators, and workforce planning. Privacy-first, browser-based HR suite by Raj Singh Sengar.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
