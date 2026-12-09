@@ -10,6 +10,7 @@ import {
 } from '../data/tools';
 import { SeoHead } from '../components/SeoHead';
 import { ToolCard } from '../components/ToolCard';
+import { Adsterra300x250 } from '../components/ads/Adsterra300x250';
 
 export function ToolsDirectoryPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -204,6 +205,11 @@ export function ToolsDirectoryPage() {
           ))}
         </div>
       )}
+
+      {/* Directory Content Advertisement (300x250_1) */}
+      <div className="mt-14">
+        <Adsterra300x250 slotId="tools-directory-300x250" />
+      </div>
     </div>
   );
 }

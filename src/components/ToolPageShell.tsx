@@ -5,6 +5,8 @@ import { getCategoryById, getToolBySlug, type HRToolMeta } from '../data/tools';
 import { SeoHead } from './SeoHead';
 import { ToolIcon } from './ToolIcon';
 import { useRecentTools } from '../hooks/useRecentTools';
+import { Adsterra300x250 } from './ads/Adsterra300x250';
+import { Adsterra320x50 } from './ads/Adsterra320x50';
 
 interface ToolPageShellProps {
   tool: HRToolMeta;
@@ -202,17 +204,23 @@ export function ToolPageShell({ tool, children }: ToolPageShellProps) {
           </section>
         </div>
 
-        {/* SEO Guide Content */}
-        <section className="bg-white dark:bg-[#131C35] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
-          <h2 className="text-xl font-bold text-[#101B3D] dark:text-white mb-4">
-            {tool.seoGuide.heading}
-          </h2>
-          <div className="space-y-3.5 text-sm sm:text-[15px] text-[#68738A] dark:text-slate-300 leading-relaxed max-w-4xl">
-            {tool.seoGuide.paragraphs.map((paragraph, idx) => (
-              <p key={idx}>{paragraph}</p>
-            ))}
+        {/* SEO Guide Content + Desktop Sidebar Advertisement (stacks naturally on mobile) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <section className="lg:col-span-8 bg-white dark:bg-[#131C35] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
+            <h2 className="text-xl font-bold text-[#101B3D] dark:text-white mb-4">
+              {tool.seoGuide.heading}
+            </h2>
+            <div className="space-y-3.5 text-sm sm:text-[15px] text-[#68738A] dark:text-slate-300 leading-relaxed max-w-4xl">
+              {tool.seoGuide.paragraphs.map((paragraph, idx) => (
+                <p key={idx}>{paragraph}</p>
+              ))}
+            </div>
+          </section>
+
+          <div className="lg:col-span-4 flex justify-center lg:justify-end">
+            <Adsterra300x250 slotId={`tool-sidebar-${tool.slug}`} />
           </div>
-        </section>
+        </div>
 
         {/* FAQs Accordion */}
         <section className="bg-white dark:bg-[#131C35] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
@@ -250,6 +258,9 @@ export function ToolPageShell({ tool, children }: ToolPageShellProps) {
             })}
           </div>
         </section>
+
+        {/* Pending 320x50 Banner Slot (inactive until external script URL is supplied) */}
+        <Adsterra320x50 slotId={`tool-mid-${tool.slug}`} />
 
         {/* Related HR Tools */}
         {relatedTools.length > 0 && (

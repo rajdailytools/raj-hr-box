@@ -24,6 +24,8 @@ import { SeoHead } from '../components/SeoHead';
 import { ToolCard } from '../components/ToolCard';
 import { ToolIcon } from '../components/ToolIcon';
 import { useRecentTools } from '../hooks/useRecentTools';
+import { Adsterra300x250 } from '../components/ads/Adsterra300x250';
+import { Adsterra320x50 } from '../components/ads/Adsterra320x50';
 
 const HERO_IMAGE_SRC = '/src/assets/images/hero_hr_workspace_1796643407439.jpg';
 
@@ -366,6 +368,12 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Pending 320x50 Banner Slot (inactive until external script URL is supplied) */}
+      <Adsterra320x50
+        slotId="home-mid-320x50"
+        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12"
+      />
+
       {/* Tool Categories */}
       <section id="categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 scroll-mt-20">
         <div className="max-w-2xl mb-8">
@@ -421,6 +429,11 @@ export function HomePage() {
           })}
         </div>
       </section>
+
+      {/* Content Band Advertisement (300x250_1) */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16">
+        <Adsterra300x250 slotId="home-content-300x250" />
+      </div>
 
       {/* Why Choose RajHRBox */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20">
