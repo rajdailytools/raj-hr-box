@@ -1,6 +1,10 @@
 import {
+  Activity,
   AlertTriangle,
   Award,
+  Banknote,
+  BarChart3,
+  Briefcase,
   Calculator,
   CalendarClock,
   CalendarDays,
@@ -9,14 +13,26 @@ import {
   ClipboardList,
   Clock,
   Database,
+  DollarSign,
   FileCheck2,
   FileOutput,
   FileSignature,
+  Gift,
+  GraduationCap,
   IdCard,
+  Layers,
+  Percent,
+  PieChart,
+  Repeat,
   Scale,
   ScrollText,
+  Shield,
+  Target,
+  Timer,
   TrendingDown,
   UserCheck,
+  Users,
+  Wallet,
 } from 'lucide-react';
 import type { ToolIconName } from '../data/tools';
 
@@ -63,5 +79,37 @@ export function ToolIcon({ name, className = 'w-5 h-5' }: ToolIconProps) {
       return <Calculator className={className} aria-hidden="true" />;
     case 'ClipboardList':
       return <ClipboardList className={className} aria-hidden="true" />;
+    case 'DollarSign':
+      return <DollarSign className={className} aria-hidden="true" />;
+    case 'Wallet':
+      return <Wallet className={className} aria-hidden="true" />;
+    case 'Banknote':
+      return <Banknote className={className} aria-hidden="true" />;
+    case 'Repeat':
+      return <Repeat className={className} aria-hidden="true" />;
+    case 'Timer':
+      return <Timer className={className} aria-hidden="true" />;
+    case 'Briefcase':
+      return <Briefcase className={className} aria-hidden="true" />;
+    case 'Target':
+      return <Target className={className} aria-hidden="true" />;
+    case 'Users':
+      return <Users className={className} aria-hidden="true" />;
+    case 'BarChart3':
+      return <BarChart3 className={className} aria-hidden="true" />;
+    case 'GraduationCap':
+      return <GraduationCap className={className} aria-hidden="true" />;
+    case 'Gift':
+      return <Gift className={className} aria-hidden="true" />;
+    case 'Percent':
+      return <Percent className={className} aria-hidden="true" />;
+    case 'Shield':
+      return <Shield className={className} aria-hidden="true" />;
+    case 'PieChart':
+      return <PieChart className={className} aria-hidden="true" />;
+    case 'Layers':
+      return <Layers className={className} aria-hidden="true" />;
+    case 'Activity':
+      return <Activity className={className} aria-hidden="true" />;
   }
 }

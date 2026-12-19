@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react';
-import { getCategoryById, getToolBySlug, type HRToolMeta } from '../data/tools';
+import { getCategoryById, getToolBySlug, HR_TOOLS, type HRToolMeta } from '../data/tools';
 import { SeoHead } from './SeoHead';
 import { ToolIcon } from './ToolIcon';
 import { useRecentTools } from '../hooks/useRecentTools';
@@ -11,9 +11,18 @@ import { Adsterra320x50 } from './ads/Adsterra320x50';
 interface ToolPageShellProps {
   tool: HRToolMeta;
   children: React.ReactNode;
+  formulaDisplay?: string;
+  methodology?: string[];
+  assumptions?: string[];
 }
 
-export function ToolPageShell({ tool, children }: ToolPageShellProps) {
+export function ToolPageShell({
+  tool,
+  children,
+  formulaDisplay,
+  methodology,
+  assumptions,
+}: ToolPageShellProps) {
   const { recordToolVisit } = useRecentTools();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const primaryCategory = getCategoryById(tool.primaryCategory);
@@ -204,10 +213,54 @@ export function ToolPageShell({ tool, children }: ToolPageShellProps) {
           </section>
         </div>
 
+        {/* Optional Formula, Methodology & Assumptions */}
+        {(formulaDisplay || (methodology && methodology.length > 0) || (assumptions && assumptions.length > 0)) && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <section className="lg:col-span-7 bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
+              <p className="text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] mb-1">Formula &amp; Methodology</p>
+              <h2 className="text-xl font-bold text-[#172554] dark:text-white mb-4">
+                How This Calculation Works
+              </h2>
+              {formulaDisplay && (
+                <div className="mb-4 px-4 py-3 rounded-xl bg-[#F4F7FC] dark:bg-[#0B1220] border border-slate-200/80 dark:border-slate-800 font-mono text-xs sm:text-sm text-[#172554] dark:text-blue-200 leading-relaxed">
+                  {formulaDisplay}
+                </div>
+              )}
+              {methodology && methodology.length > 0 && (
+                <ul className="space-y-2.5 text-sm text-[#68738A] dark:text-slate-300 leading-relaxed">
+                  {methodology.map((line, i) => (
+                    <li key={i} className="flex items-start gap-2.5">
+                      <span className="text-[#059669] font-bold mt-0.5" aria-hidden="true">·</span>
+                      <span>{line}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+
+            {assumptions && assumptions.length > 0 && (
+              <section className="lg:col-span-5 bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
+                <p className="text-xs font-semibold text-[#06B6D4] mb-1">Transparency Note</p>
+                <h2 className="text-xl font-bold text-[#172554] dark:text-white mb-4">
+                  Assumptions &amp; Limitations
+                </h2>
+                <ul className="space-y-2.5 text-sm text-[#68738A] dark:text-slate-300 leading-relaxed">
+                  {assumptions.map((item, i) => (
+                    <li key={i} className="flex items-start gap-2.5">
+                      <span className="text-[#2563EB] dark:text-[#60A5FA] font-bold mt-0.5" aria-hidden="true">·</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+        )}
+
         {/* SEO Guide Content + Desktop Sidebar Advertisement (stacks naturally on mobile) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          <section className="lg:col-span-8 bg-white dark:bg-[#131C35] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
-            <h2 className="text-xl font-bold text-[#101B3D] dark:text-white mb-4">
+          <section className="lg:col-span-8 bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-8">
+            <h2 className="text-xl font-bold text-[#172554] dark:text-white mb-4">
               {tool.seoGuide.heading}
             </h2>
             <div className="space-y-3.5 text-sm sm:text-[15px] text-[#68738A] dark:text-slate-300 leading-relaxed max-w-4xl">
@@ -273,7 +326,7 @@ export function ToolPageShell({ tool, children }: ToolPageShellProps) {
                 to="/tools"
                 className="text-sm font-medium text-[#3157D5] dark:text-[#7C9BFF] hover:underline whitespace-nowrap"
               >
-                Browse all 18 tools
+                Browse all {HR_TOOLS.length} tools
               </Link>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5">

@@ -4,6 +4,7 @@ import { Menu, Moon, Search, Sun, X } from 'lucide-react';
 import { Logo } from './Logo';
 import { useTheme } from '../hooks/useTheme';
 import { SearchModal } from './SearchModal';
+import { HR_TOOLS } from '../data/tools';
 
 export function Header() {
   const { theme, toggleTheme } = useTheme();
@@ -27,18 +28,14 @@ export function Header() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleCategoriesClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  const handleAnchorClick = (id: string) => (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    setMobileMenuOpen(false);
     if (location.pathname === '/') {
-      e.preventDefault();
-      setMobileMenuOpen(false);
-      const el = document.getElementById('categories');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
     } else {
-      e.preventDefault();
-      setMobileMenuOpen(false);
-      navigate('/#categories');
+      navigate(`/#${id}`);
     }
   };
 
@@ -65,9 +62,16 @@ export function Header() {
               All Tools
             </NavLink>
             <a
+              href="/#countries"
+              onClick={handleAnchorClick('countries')}
+              className="text-sm font-medium text-[#68738A] dark:text-slate-300 hover:text-[#172554] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 py-1"
+            >
+              Countries
+            </a>
+            <a
               href="/#categories"
-              onClick={handleCategoriesClick}
-              className="text-sm font-medium text-[#68738A] dark:text-slate-300 hover:text-[#101B3D] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 py-1"
+              onClick={handleAnchorClick('categories')}
+              className="text-sm font-medium text-[#68738A] dark:text-slate-300 hover:text-[#172554] dark:hover:text-white transition-colors whitespace-nowrap shrink-0 py-1"
             >
               Categories
             </a>
@@ -134,14 +138,21 @@ export function Header() {
             </Link>
             <Link
               to="/tools"
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#172033] dark:text-slate-100 hover:bg-[#F7F8FC] dark:hover:bg-[#131C35]"
+              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#1E293B] dark:text-slate-100 hover:bg-[#F4F7FC] dark:hover:bg-[#111A2E]"
             >
-              All Tools (18)
+              All Tools ({HR_TOOLS.length})
             </Link>
             <a
+              href="/#countries"
+              onClick={handleAnchorClick('countries')}
+              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#1E293B] dark:text-slate-100 hover:bg-[#F4F7FC] dark:hover:bg-[#111A2E]"
+            >
+              Countries (10)
+            </a>
+            <a
               href="/#categories"
-              onClick={handleCategoriesClick}
-              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#172033] dark:text-slate-100 hover:bg-[#F7F8FC] dark:hover:bg-[#131C35]"
+              onClick={handleAnchorClick('categories')}
+              className="block px-3 py-2.5 rounded-lg text-sm font-medium text-[#1E293B] dark:text-slate-100 hover:bg-[#F4F7FC] dark:hover:bg-[#111A2E]"
             >
               Categories
             </a>

@@ -1,13 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Search, X } from 'lucide-react';
-import { getCategoryById, searchTools, TOOL_CATEGORIES } from '../data/tools';
+import { ArrowRight, Globe, Search, X } from 'lucide-react';
+import { getCategoryById, HR_TOOLS, searchTools, TOOL_CATEGORIES } from '../data/tools';
+import { COUNTRIES } from '../data/countries';
 import { ToolIcon } from './ToolIcon';
 
 interface SearchModalProps {
   open: boolean;
   onClose: () => void;
 }
+
+const SUGGESTED_TERMS = ['Salary', 'Gross to Net', 'Overtime', 'Leave Accrual', 'Cost Per Hire', 'Offer Letter'];
 
 export function SearchModal({ open, onClose }: SearchModalProps) {
   const [query, setQuery] = useState('');
@@ -16,6 +19,16 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
   const navigate = useNavigate();
 
   const results = useMemo(() => searchTools(query).slice(0, 8), [query]);
+  const countryMatches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return [];
+    return COUNTRIES.filter(
+      (c) =>
+        c.name.toLowerCase().includes(q) ||
+        c.shortName.toLowerCase().includes(q) ||
+        c.currency.toLowerCase().includes(q)
+    ).slice(0, 3);
+  }, [query]);
 
   useEffect(() => {
     if (open) {
@@ -54,14 +67,14 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-[#101B3D]/50 dark:bg-black/70 backdrop-blur-xs px-4 pt-16 sm:pt-24"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-[#172554]/55 dark:bg-black/70 backdrop-blur-xs px-4 pt-16 sm:pt-24"
       role="dialog"
       aria-modal="true"
       aria-label="Search HR tools"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl bg-white dark:bg-[#131C35] rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-2xl overflow-hidden"
+        className="w-full max-w-2xl bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200 dark:border-slate-700/80 shadow-2xl overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-4 sm:px-5 py-3.5 border-b border-slate-200 dark:border-slate-800">
@@ -71,15 +84,15 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search HR tools by name, category, or task (e.g. offer letter, attendance, CSV)..."
-            className="w-full bg-transparent text-[#172033] dark:text-white placeholder:text-[#68738A] dark:placeholder:text-slate-400 text-sm sm:text-base focus:outline-none"
+            placeholder="Search salary, payroll, recruitment, attendance, or countries..."
+            className="w-full bg-transparent text-[#1E293B] dark:text-white placeholder:text-[#68738A] dark:placeholder:text-slate-400 text-sm sm:text-base focus:outline-none"
             aria-label="Search HR tools"
           />
           {query && (
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="p-1.5 text-[#68738A] hover:text-[#172033] dark:hover:text-white rounded-md"
+              className="p-1.5 text-[#68738A] hover:text-[#1E293B] dark:hover:text-white rounded-md"
               aria-label="Clear search query"
             >
               <X className="w-4 h-4" />
@@ -88,7 +101,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="px-2.5 py-1 text-xs font-medium text-[#68738A] dark:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-md hover:text-[#172033] dark:hover:text-white whitespace-nowrap shrink-0"
+            className="px-2.5 py-1 text-xs font-medium text-[#68738A] dark:text-slate-400 border border-slate-200 dark:border-slate-700 rounded-md hover:text-[#1E293B] dark:hover:text-white whitespace-nowrap shrink-0"
           >
             Esc
           </button>
@@ -96,22 +109,66 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
 
         <div className="max-h-[60vh] overflow-y-auto p-3">
           {!query && (
+            <div className="px-2 pb-3 mb-2 border-b border-slate-100 dark:border-slate-800 space-y-3">
+              <div>
+                <p className="text-xs font-medium text-[#68738A] dark:text-slate-400 mb-2">
+                  Suggested searches
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {SUGGESTED_TERMS.map((term) => (
+                    <button
+                      key={term}
+                      type="button"
+                      onClick={() => setQuery(term)}
+                      className="px-2.5 py-1 text-xs font-medium rounded-lg bg-[#DBEAFE]/60 dark:bg-[#2563EB]/20 text-[#172554] dark:text-blue-200 hover:bg-[#2563EB] hover:text-white transition-colors"
+                    >
+                      {term}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <p className="text-xs font-medium text-[#68738A] dark:text-slate-400 mb-2">
+                  Browse by category
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {TOOL_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() => {
+                        navigate(`/tools?category=${cat.id}`);
+                        onClose();
+                      }}
+                      className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#F4F7FC] dark:bg-[#0B1220] text-[#1E293B] dark:text-slate-200 hover:bg-[#2563EB] hover:text-white transition-colors whitespace-nowrap"
+                    >
+                      {cat.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {countryMatches.length > 0 && (
             <div className="px-2 pb-3 mb-2 border-b border-slate-100 dark:border-slate-800">
-              <p className="text-xs font-medium text-[#68738A] dark:text-slate-400 mb-2">
-                Browse by category
+              <p className="text-xs font-medium text-[#68738A] dark:text-slate-400 mb-1.5 flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-[#059669]" aria-hidden="true" />
+                <span>Country HR Guides</span>
               </p>
-              <div className="flex flex-wrap gap-1.5">
-                {TOOL_CATEGORIES.map((cat) => (
+              <div className="flex flex-wrap gap-2">
+                {countryMatches.map((c) => (
                   <button
-                    key={cat.id}
+                    key={c.slug}
                     type="button"
                     onClick={() => {
-                      navigate(`/tools?category=${cat.id}`);
+                      navigate(c.path);
                       onClose();
                     }}
-                    className="px-3 py-1.5 text-xs font-medium rounded-lg bg-[#F7F8FC] dark:bg-[#0C1224] text-[#172033] dark:text-slate-200 hover:bg-[#3157D5] hover:text-white transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-[#059669]/15 text-[#059669] dark:text-emerald-300 text-xs font-semibold hover:bg-[#059669] hover:text-white transition-colors"
                   >
-                    {cat.name}
+                    <span>{c.flag}</span>
+                    <span>{c.name} ({c.currency})</span>
                   </button>
                 ))}
               </div>
@@ -120,11 +177,11 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
 
           {results.length === 0 ? (
             <div className="py-10 text-center px-4">
-              <p className="text-sm font-medium text-[#172033] dark:text-white">
-                No HR tools matched "{query}"
+              <p className="text-sm font-medium text-[#1E293B] dark:text-white">
+                No HR tools matched &ldquo;{query}&rdquo;
               </p>
               <p className="text-xs text-[#68738A] dark:text-slate-400 mt-1">
-                Try keywords like "offer", "attendance", "notice period", "shift", or "ID card".
+                Try keywords like &ldquo;salary&rdquo;, &ldquo;overtime&rdquo;, &ldquo;offer&rdquo;, &ldquo;attendance&rdquo;, or &ldquo;cost per hire&rdquo;.
               </p>
             </div>
           ) : (
@@ -143,12 +200,12 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                       onMouseEnter={() => setSelectedIndex(index)}
                       className={`w-full flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
                         isSelected
-                          ? 'bg-[#3157D5]/10 dark:bg-[#3157D5]/20 text-[#101B3D] dark:text-white'
-                          : 'text-[#172033] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                          ? 'bg-[#2563EB]/10 dark:bg-[#2563EB]/20 text-[#172554] dark:text-white'
+                          : 'text-[#1E293B] dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800/60'
                       }`}
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <span className="w-9 h-9 rounded-lg bg-[#F7F8FC] dark:bg-[#0C1224] border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center text-[#3157D5] dark:text-[#7C9BFF] shrink-0">
+                        <span className="w-9 h-9 rounded-lg bg-[#F4F7FC] dark:bg-[#0B1220] border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-center text-[#2563EB] dark:text-[#60A5FA] shrink-0">
                           <ToolIcon name={tool.iconName} className="w-4 h-4" />
                         </span>
                         <div className="min-w-0">
@@ -160,7 +217,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
                       </div>
                       <ArrowRight
                         className={`w-4 h-4 shrink-0 transition-transform ${
-                          isSelected ? 'text-[#3157D5] dark:text-[#7C9BFF] translate-x-0.5' : 'text-slate-400'
+                          isSelected ? 'text-[#2563EB] dark:text-[#60A5FA] translate-x-0.5' : 'text-slate-400'
                         }`}
                         aria-hidden="true"
                       />
@@ -172,7 +229,7 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
           )}
         </div>
 
-        <div className="px-4 py-2.5 bg-[#F7F8FC] dark:bg-[#0C1224] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-[#68738A] dark:text-slate-400">
+        <div className="px-4 py-2.5 bg-[#F4F7FC] dark:bg-[#0B1220] border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-[#68738A] dark:text-slate-400">
           <span>Use Up/Down arrows and Enter to open a tool</span>
           <button
             type="button"
@@ -180,9 +237,9 @@ export function SearchModal({ open, onClose }: SearchModalProps) {
               navigate('/tools');
               onClose();
             }}
-            className="font-medium text-[#3157D5] dark:text-[#7C9BFF] hover:underline whitespace-nowrap"
+            className="font-medium text-[#2563EB] dark:text-[#60A5FA] hover:underline whitespace-nowrap"
           >
-            View all 18 tools
+            View all {HR_TOOLS.length} tools
           </button>
         </div>
       </div>

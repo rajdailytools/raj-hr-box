@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Compass, Home } from 'lucide-react';
 import { SeoHead } from '../components/SeoHead';
-import { getPopularTools } from '../data/tools';
+import { getPopularTools, HR_TOOLS } from '../data/tools';
 
 export function NotFoundPage() {
   const popular = getPopularTools().slice(0, 4);
@@ -10,36 +10,36 @@ export function NotFoundPage() {
     <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 text-center">
       <SeoHead
         title="Page Not Found (404) – RajHRBox"
-        description="The page you requested could not be found on RajHRBox. Browse all 18 free online HR tools or return to the homepage."
+        description={`The page you requested could not be found on RajHRBox. Browse all ${HR_TOOLS.length} free online HR tools or return to the homepage.`}
         path="/404"
         noIndex
       />
 
-      <p className="font-mono text-sm font-bold text-[#3157D5] dark:text-[#7C9BFF] mb-2">
+      <p className="font-mono text-sm font-bold text-[#2563EB] dark:text-[#60A5FA] mb-2">
         404 · Route Not Found
       </p>
-      <h1 className="text-3xl sm:text-4xl font-extrabold text-[#101B3D] dark:text-white tracking-tight">
+      <h1 className="text-3xl sm:text-4xl font-extrabold text-[#172554] dark:text-white tracking-tight">
         We couldn&apos;t find that HR page
       </h1>
       <p className="mt-3 text-sm sm:text-base text-[#68738A] dark:text-slate-300 max-w-xl mx-auto leading-relaxed">
-        The link may have been mistyped or moved. Jump back to the homepage or explore all 18 free
-        online HR tools below.
+        The link may have been mistyped or moved. Jump back to the homepage or explore all{' '}
+        {HR_TOOLS.length} free online HR tools below.
       </p>
 
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-[#3157D5] hover:bg-[#2748B8] text-white text-sm font-semibold transition-colors"
+          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors"
         >
           <Home className="w-4 h-4" />
           Back to Home
         </Link>
         <Link
           to="/tools"
-          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-white dark:bg-[#131C35] border border-slate-300 dark:border-slate-700 text-[#101B3D] dark:text-white hover:border-[#3157D5] text-sm font-semibold transition-colors"
+          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-white dark:bg-[#111A2E] border border-slate-300 dark:border-slate-700 text-[#172554] dark:text-white hover:border-[#2563EB] text-sm font-semibold transition-colors"
         >
           <Compass className="w-4 h-4" />
-          Browse All 18 Tools
+          Browse All {HR_TOOLS.length} Tools
         </Link>
       </div>
 

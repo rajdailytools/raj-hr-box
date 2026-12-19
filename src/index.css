@@ -6,16 +6,30 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  --color-royal: #3157D5;
-  --color-royal-hover: #2748B8;
-  --color-navy: #101B3D;
-  --color-purple-accent: #7655D9;
-  --color-teal-accent: #16B8A6;
-  --color-canvas-light: #F7F8FC;
-  --color-canvas-dark: #0C1224;
-  --color-surface-dark: #131C35;
-  --color-ink: #172033;
-  --color-muted: #68738A;
+  /* RajHRBox Premium Corporate HR Theme */
+  --color-hr-navy: #172554;
+  --color-hr-blue: #2563EB;
+  --color-hr-blue-hover: #1D4ED8;
+  --color-hr-cyan: #06B6D4;
+  --color-hr-emerald: #059669;
+  --color-hr-soft-blue: #DBEAFE;
+  --color-hr-bg-light: #F4F7FC;
+  --color-hr-bg-dark: #0B1220;
+  --color-hr-surface-dark: #111B2E;
+  --color-hr-text: #1E293B;
+  --color-hr-muted: #64748B;
+
+  /* Legacy alias mappings so existing components automatically inherit upgraded palette */
+  --color-royal: #2563EB;
+  --color-royal-hover: #1D4ED8;
+  --color-navy: #172554;
+  --color-purple-accent: #06B6D4;
+  --color-teal-accent: #059669;
+  --color-canvas-light: #F4F7FC;
+  --color-canvas-dark: #0B1220;
+  --color-surface-dark: #111B2E;
+  --color-ink: #1E293B;
+  --color-muted: #64748B;
 }
 
 @layer base {
@@ -34,18 +48,18 @@
   }
 
   button, a, input, select, textarea {
-    outline-color: #3157D5;
+    outline-color: #2563EB;
   }
 }
 
 /* Smooth focus rings for keyboard navigation */
 :focus-visible {
-  outline: 2px solid #3157D5;
+  outline: 2px solid #2563EB;
   outline-offset: 2px;
 }
 
 .dark :focus-visible {
-  outline-color: #7655D9;
+  outline-color: #06B6D4;
 }
 
 /* Reduced motion support */

@@ -1,10 +1,17 @@
+import { CATALOGUE_TOOLS } from './catalogueTools';
+import { COUNTRIES, type CountrySlug } from './countries';
+
 export type CategoryId =
+  | 'salary-payroll'
   | 'employee-management'
   | 'hr-document-generators'
   | 'attendance-leave'
   | 'recruitment-hiring'
   | 'workforce-management'
+  | 'compensation-benefits'
   | 'hr-calculators';
+
+export type ToolType = 'calculator' | 'document-generator' | 'planner-template';
 
 export type ToolIconName =
   | 'IdCard'
@@ -24,7 +31,23 @@ export type ToolIconName =
   | 'CalendarClock'
   | 'TrendingDown'
   | 'Calculator'
-  | 'ClipboardList';
+  | 'ClipboardList'
+  | 'DollarSign'
+  | 'Wallet'
+  | 'Banknote'
+  | 'Repeat'
+  | 'Timer'
+  | 'Briefcase'
+  | 'Target'
+  | 'Users'
+  | 'BarChart3'
+  | 'GraduationCap'
+  | 'Gift'
+  | 'Percent'
+  | 'Shield'
+  | 'PieChart'
+  | 'Layers'
+  | 'Activity';
 
 export interface ToolCategory {
   id: CategoryId;
@@ -49,7 +72,10 @@ export interface HRToolMeta {
   primaryCategory: CategoryId;
   categories: CategoryId[];
   iconName: ToolIconName;
+  toolType?: ToolType;
   popular?: boolean;
+  recentlyAdded?: boolean;
+  supportedCountries?: CountrySlug[];
   keywords: string[];
   howToUse: string[];
   example: {
@@ -67,50 +93,64 @@ export interface HRToolMeta {
 
 export const TOOL_CATEGORIES: ToolCategory[] = [
   {
+    id: 'salary-payroll',
+    name: 'Salary & Payroll',
+    shortDescription: 'Convert pay periods, estimate gross-to-net or net-to-gross pay, compute overtime, and plan company payroll budgets.',
+    iconName: 'Wallet',
+    accentHex: '#2563EB',
+  },
+  {
     id: 'employee-management',
     name: 'Employee Management',
     shortDescription: 'Create employee ID cards, maintain structured staff directories, and track attendance records.',
     iconName: 'IdCard',
-    accentHex: '#3157D5',
+    accentHex: '#172554',
   },
   {
     id: 'hr-document-generators',
     name: 'HR Document Generators',
     shortDescription: 'Draft ready-to-print offer, appointment, joining, leave, experience, relieving, warning, and resignation letters.',
     iconName: 'FileSignature',
-    accentHex: '#7655D9',
+    accentHex: '#06B6D4',
   },
   {
     id: 'attendance-leave',
     name: 'Attendance & Leave',
-    shortDescription: 'Calculate attendance percentages, net working days excluding holidays, leave balances, and leave requests.',
+    shortDescription: 'Calculate attendance percentages, net business days, leave accrual, working hours, overtime hours, and leave balances.',
     iconName: 'CalendarDays',
-    accentHex: '#16B8A6',
+    accentHex: '#059669',
   },
   {
     id: 'recruitment-hiring',
     name: 'Recruitment & Hiring',
-    shortDescription: 'Estimate cost per hire, prepare structured interview evaluation forms, and generate formal job offers.',
+    shortDescription: 'Measure cost per hire, hiring budgets, funnel conversion, time to hire, interview capacity, and candidate scorecards.',
     iconName: 'ClipboardList',
-    accentHex: '#3157D5',
+    accentHex: '#2563EB',
   },
   {
     id: 'workforce-management',
     name: 'Workforce Management',
-    shortDescription: 'Build balanced shift schedules, compute notice period end dates, and monitor employee turnover.',
+    shortDescription: 'Build shift schedules, forecast headcount and FTEs, measure retention, turnover, utilization, and training ROI.',
     iconName: 'Clock',
-    accentHex: '#7655D9',
+    accentHex: '#172554',
+  },
+  {
+    id: 'compensation-benefits',
+    name: 'Compensation & Benefits',
+    shortDescription: 'Calculate performance bonuses, sales commissions, employer benefits burden, and full total compensation packages.',
+    iconName: 'Gift',
+    accentHex: '#059669',
   },
   {
     id: 'hr-calculators',
     name: 'HR Calculators',
-    shortDescription: 'Run accurate browser-side calculations for attendance, turnover, hiring costs, notice periods, and workdays.',
+    shortDescription: 'Fast browser-side calculators for payroll, attendance, hiring metrics, retention, benefits, and workforce analytics.',
     iconName: 'Calculator',
-    accentHex: '#16B8A6',
+    accentHex: '#06B6D4',
   },
 ];
 
-export const HR_TOOLS: HRToolMeta[] = [
+export const EXISTING_TOOLS: HRToolMeta[] = [
   {
     slug: 'employee-id-card-generator',
     path: '/tools/employee-id-card-generator',
@@ -1011,6 +1051,36 @@ export const HR_TOOLS: HRToolMeta[] = [
   },
 ];
 
+function inferToolType(tool: HRToolMeta): ToolType {
+  if (tool.toolType) return tool.toolType;
+  if (tool.slug.includes('database-template') || tool.slug.includes('shift-schedule') || tool.slug.includes('interview-time-planner')) {
+    return 'planner-template';
+  }
+  if (tool.slug.includes('letter-generator') || tool.slug.includes('id-card-generator') || tool.slug.includes('evaluation-form') || tool.slug.includes('leave-application')) {
+    return 'document-generator';
+  }
+  return 'calculator';
+}
+
+const ALL_COUNTRY_SLUGS: CountrySlug[] = COUNTRIES.map((c) => c.slug);
+
+export const HR_TOOLS: HRToolMeta[] = [...EXISTING_TOOLS, ...CATALOGUE_TOOLS].map((tool) => ({
+  ...tool,
+  toolType: inferToolType(tool),
+  supportedCountries: tool.supportedCountries ?? ALL_COUNTRY_SLUGS,
+}));
+
+export function getToolTypeLabel(type: ToolType): string {
+  switch (type) {
+    case 'calculator':
+      return 'Calculator';
+    case 'document-generator':
+      return 'Document Generator';
+    case 'planner-template':
+      return 'Planner & Template';
+  }
+}
+
 export function getToolBySlug(slug: string): HRToolMeta | undefined {
   return HR_TOOLS.find((tool) => tool.slug === slug);
 }
@@ -1027,20 +1097,43 @@ export function getPopularTools(): HRToolMeta[] {
   return HR_TOOLS.filter((tool) => tool.popular);
 }
 
+export function getRecentlyAddedTools(): HRToolMeta[] {
+  return HR_TOOLS.filter((tool) => tool.recentlyAdded);
+}
+
 export function searchTools(query: string): HRToolMeta[] {
   const q = query.trim().toLowerCase();
   if (!q) return HR_TOOLS;
+  const tokens = q.split(/\s+/).filter(Boolean);
+
+  // Check if the query references a specific country or currency
+  const matchedCountry = COUNTRIES.some(
+    (c) =>
+      c.name.toLowerCase().includes(q) ||
+      c.currency.toLowerCase() === q ||
+      c.shortName.toLowerCase() === q
+  );
+
   return HR_TOOLS.filter((tool) => {
     const primaryCat = getCategoryById(tool.primaryCategory)?.name.toLowerCase() ?? '';
     const allCats = tool.categories
       .map((c) => getCategoryById(c)?.name.toLowerCase() ?? '')
       .join(' ');
-    return (
-      tool.name.toLowerCase().includes(q) ||
-      tool.shortDescription.toLowerCase().includes(q) ||
-      primaryCat.includes(q) ||
-      allCats.includes(q) ||
-      tool.keywords.some((kw) => kw.toLowerCase().includes(q))
-    );
+    const typeLabel = getToolTypeLabel(inferToolType(tool)).toLowerCase();
+    const countryText = matchedCountry ? 'international global country multi currency' : '';
+    const haystack = [
+      tool.name,
+      tool.slug.replace(/-/g, ' '),
+      tool.shortDescription,
+      primaryCat,
+      allCats,
+      typeLabel,
+      tool.keywords.join(' '),
+      countryText,
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    return tokens.every((tok) => haystack.includes(tok));
   });
 }

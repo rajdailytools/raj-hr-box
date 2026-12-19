@@ -203,7 +203,7 @@ export function TermsPage() {
           2. Permitted Use of Tools &amp; Outputs
         </h2>
         <p>
-          You are granted a free, non-exclusive right to use all 18 HR tools on RajHRBox for
+          You are granted a free, non-exclusive right to use all HR tools on RajHRBox for
           personal, academic, or commercial workplace operations. You retain full ownership of any
           custom letters, ID cards, CSV rosters, or scorecards you generate.
         </p>
