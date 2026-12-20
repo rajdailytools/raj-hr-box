@@ -2,14 +2,15 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ChevronRight, Filter, RotateCcw, Search, X } from 'lucide-react';
 import {
-  getCategoryById,
   getToolTypeLabel,
   HR_TOOLS,
   searchTools,
-  TOOL_CATEGORIES,
-  type CategoryId,
   type ToolType,
 } from '../data/tools';
+import {
+  getPremiumCategoryById,
+  PREMIUM_CATEGORIES,
+} from '../data/categories15';
 import { COUNTRIES, getCountryBySlug, type CountrySlug } from '../data/countries';
 import { useCountry } from '../hooks/useCountry';
 import { SeoHead } from '../components/SeoHead';
@@ -18,6 +19,13 @@ import { Adsterra300x250 } from '../components/ads/Adsterra300x250';
 
 type CollectionFilter = 'all' | 'payroll' | 'recruitment' | 'employee-management' | 'popular' | 'recently-added';
 type SortOption = 'relevance' | 'alphabetical' | 'recently-added';
+
+const LEGACY_CATEGORY_ALIASES: Record<string, string> = {
+  'salary-payroll': 'payroll-salary',
+  'attendance-leave': 'attendance-working-hours',
+  'workforce-management': 'hr-analytics-workforce-planning',
+  'hr-documents': 'hr-productivity-documents',
+};
 
 const COLLECTION_OPTIONS: { value: CollectionFilter; label: string }[] = [
   { value: 'all', label: 'All Collections' },
@@ -40,12 +48,13 @@ export function ToolsDirectoryPage() {
   const { setCountrySlug } = useCountry();
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  // Read combined filter state directly from URL search params so filters combine cleanly without resetting each other
   const query = searchParams.get('q') || '';
-  const rawCategory = searchParams.get('category') || 'all';
-  const selectedCategory: CategoryId | 'all' = TOOL_CATEGORIES.some((c) => c.id === rawCategory)
-    ? (rawCategory as CategoryId)
-    : 'all';
+  const rawCategoryInput = searchParams.get('category') || 'all';
+  const normalizedCategory = LEGACY_CATEGORY_ALIASES[rawCategoryInput] || rawCategoryInput;
+  const activeCategoryMeta =
+    normalizedCategory !== 'all' ? getPremiumCategoryById(normalizedCategory) : undefined;
+  const selectedCategory = activeCategoryMeta ? activeCategoryMeta.id : 'all';
+
   const rawCountry = searchParams.get('country') || 'all';
   const selectedCountry: CountrySlug | 'all' = COUNTRIES.some((c) => c.slug === rawCountry)
     ? (rawCountry as CountrySlug)
@@ -82,8 +91,9 @@ export function ToolsDirectoryPage() {
   const filteredTools = useMemo(() => {
     let list = query.trim() ? searchTools(query) : [...HR_TOOLS];
 
-    if (selectedCategory !== 'all') {
-      list = list.filter((tool) => tool.categories.includes(selectedCategory));
+    if (activeCategoryMeta) {
+      const slugSet = new Set(activeCategoryMeta.toolSlugs);
+      list = list.filter((tool) => slugSet.has(tool.slug));
     }
 
     if (selectedCountry !== 'all') {
@@ -117,9 +127,8 @@ export function ToolsDirectoryPage() {
     }
 
     return list;
-  }, [query, selectedCategory, selectedCountry, selectedType, selectedCollection, sortBy]);
+  }, [query, activeCategoryMeta, selectedCountry, selectedType, selectedCollection, sortBy]);
 
-  const activeCategoryMeta = selectedCategory !== 'all' ? getCategoryById(selectedCategory) : undefined;
   const activeCountryMeta = selectedCountry !== 'all' ? getCountryBySlug(selectedCountry) : undefined;
 
   const activeChips: { key: string; label: string; onRemove: () => void }[] = [];
@@ -133,7 +142,7 @@ export function ToolsDirectoryPage() {
   if (activeCategoryMeta) {
     activeChips.push({
       key: 'category',
-      label: `Category: ${activeCategoryMeta.name}`,
+      label: `Category: ${activeCategoryMeta.shortName}`,
       onRemove: () => updateParam('category', 'all'),
     });
   }
@@ -185,16 +194,16 @@ export function ToolsDirectoryPage() {
 
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-6">
-        <ol className="flex items-center gap-1.5 text-xs sm:text-sm text-[#68738A] dark:text-slate-400">
+        <ol className="flex items-center gap-1.5 text-xs sm:text-sm text-[#0F2E2B]/70 dark:text-[#B8D7D1]/80">
           <li>
-            <Link to="/" className="hover:text-[#2563EB] dark:hover:text-[#60A5FA]">
+            <Link to="/" className="hover:text-[#14B8A6] dark:hover:text-[#22D3EE]">
               Home
             </Link>
           </li>
           <li aria-hidden="true">
             <ChevronRight className="w-3.5 h-3.5" />
           </li>
-          <li className="font-medium text-[#1E293B] dark:text-slate-100" aria-current="page">
+          <li className="font-semibold text-[#062F2C] dark:text-white" aria-current="page">
             All HR Tools
           </li>
         </ol>
@@ -202,22 +211,25 @@ export function ToolsDirectoryPage() {
 
       {/* Page Heading */}
       <div className="max-w-3xl mb-8">
-        <h1 className="text-3xl sm:text-4xl font-bold text-[#172554] dark:text-white tracking-tight">
+        <p className="text-xs font-bold tracking-[0.2em] uppercase text-[#0F766E] dark:text-[#D6A84F] mb-2">
+          {HR_TOOLS.length} Published Tools · 15 Categories · 10 Countries
+        </p>
+        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#062F2C] dark:text-white tracking-tight">
           {activeCategoryMeta ? activeCategoryMeta.name : 'All Free Online HR Tools'}
         </h1>
-        <p className="mt-2.5 text-sm sm:text-base text-[#68738A] dark:text-slate-300 leading-relaxed">
+        <p className="mt-2.5 text-sm sm:text-base text-[#0F2E2B]/75 dark:text-[#B8D7D1]/85 leading-relaxed">
           {activeCategoryMeta
-            ? activeCategoryMeta.shortDescription
+            ? activeCategoryMeta.description
             : `Explore all ${HR_TOOLS.length} browser-based HR utilities covering salary & payroll, employee management, formal HR letters, attendance tracking, workforce scheduling, compensation, and recruitment analytics.`}
         </p>
       </div>
 
       {/* Combined Search & Filter Panel */}
-      <div className="bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 mb-6 space-y-4">
+      <div className="hr-glass-card rounded-2xl p-4 sm:p-5 mb-6 space-y-4">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
             <Search
-              className="w-4 h-4 text-[#68738A] dark:text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"
+              className="w-4 h-4 text-[#0F766E] dark:text-[#14B8A6] absolute left-3.5 top-1/2 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -225,14 +237,14 @@ export function ToolsDirectoryPage() {
               value={query}
               onChange={(e) => updateParam('q', e.target.value, '')}
               placeholder="Search tools by name, keyword, category, currency, or task..."
-              className="w-full h-11 pl-10 pr-10 rounded-xl bg-[#F4F7FC] dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 text-sm text-[#1E293B] dark:text-white placeholder:text-[#68738A] focus:border-[#2563EB] focus:outline-none"
+              className="w-full h-11 pl-10 pr-10 rounded-xl bg-white dark:bg-[#031B19]/85 border border-[#0F766E]/25 dark:border-[#14B8A6]/35 text-sm text-[#062F2C] dark:text-white placeholder:text-[#0F2E2B]/55 dark:placeholder:text-[#B8D7D1]/60 focus:border-[#22D3EE] focus:outline-none"
               aria-label="Filter HR tools"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => updateParam('q', '', '')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#68738A] hover:text-[#172554] dark:hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#0F766E] dark:text-[#B8D7D1] hover:text-[#22D3EE]"
                 aria-label="Clear search query"
               >
                 <X className="w-4 h-4" />
@@ -243,7 +255,7 @@ export function ToolsDirectoryPage() {
           <button
             type="button"
             onClick={() => setMobileFiltersOpen((prev) => !prev)}
-            className="sm:hidden inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-[#F4F7FC] dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 text-sm font-semibold text-[#172554] dark:text-white"
+            className="sm:hidden inline-flex items-center justify-center gap-2 h-11 px-4 rounded-xl bg-white dark:bg-[#031B19]/85 border border-[#0F766E]/25 dark:border-[#14B8A6]/35 text-sm font-semibold text-[#062F2C] dark:text-white"
             aria-expanded={mobileFiltersOpen}
           >
             <Filter className="w-4 h-4" aria-hidden="true" />
@@ -258,14 +270,14 @@ export function ToolsDirectoryPage() {
           } grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1`}
         >
           <div>
-            <label htmlFor="filter-country" className="block text-[11px] font-semibold text-[#68738A] dark:text-slate-400 mb-1">
+            <label htmlFor="filter-country" className="block text-[11px] font-semibold text-[#0F2E2B]/75 dark:text-[#B8D7D1]/80 mb-1">
               Country Preference
             </label>
             <select
               id="filter-country"
               value={selectedCountry}
               onChange={(e) => updateParam('country', e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-[#F4F7FC] dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-[#1E293B] dark:text-white focus:border-[#2563EB] focus:outline-none"
+              className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#031B19]/85 border border-[#0F766E]/25 dark:border-[#14B8A6]/35 text-xs sm:text-sm text-[#062F2C] dark:text-white focus:border-[#22D3EE] focus:outline-none"
             >
               <option value="all">All Countries (Global)</option>
               {COUNTRIES.map((c) => (
@@ -277,14 +289,14 @@ export function ToolsDirectoryPage() {
           </div>
 
           <div>
-            <label htmlFor="filter-type" className="block text-[11px] font-semibold text-[#68738A] dark:text-slate-400 mb-1">
+            <label htmlFor="filter-type" className="block text-[11px] font-semibold text-[#0F2E2B]/75 dark:text-[#B8D7D1]/80 mb-1">
               Tool Type
             </label>
             <select
               id="filter-type"
               value={selectedType}
               onChange={(e) => updateParam('type', e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-[#F4F7FC] dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-[#1E293B] dark:text-white focus:border-[#2563EB] focus:outline-none"
+              className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#031B19]/85 border border-[#0F766E]/25 dark:border-[#14B8A6]/35 text-xs sm:text-sm text-[#062F2C] dark:text-white focus:border-[#22D3EE] focus:outline-none"
             >
               {TYPE_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -295,14 +307,14 @@ export function ToolsDirectoryPage() {
           </div>
 
           <div>
-            <label htmlFor="filter-collection" className="block text-[11px] font-semibold text-[#68738A] dark:text-slate-400 mb-1">
+            <label htmlFor="filter-collection" className="block text-[11px] font-semibold text-[#0F2E2B]/75 dark:text-[#B8D7D1]/80 mb-1">
               Collection
             </label>
             <select
               id="filter-collection"
               value={selectedCollection}
               onChange={(e) => updateParam('collection', e.target.value)}
-              className="w-full h-10 px-3 rounded-xl bg-[#F4F7FC] dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-[#1E293B] dark:text-white focus:border-[#2563EB] focus:outline-none"
+              className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#031B19]/85 border border-[#0F766E]/25 dark:border-[#14B8A6]/35 text-xs sm:text-sm text-[#062F2C] dark:text-white focus:border-[#22D3EE] focus:outline-none"
             >
               {COLLECTION_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -313,14 +325,14 @@ export function ToolsDirectoryPage() {
           </div>
 
           <div>
-            <label htmlFor="filter-sort" className="block text-[11px] font-semibold text-[#68738A] dark:text-slate-400 mb-1">
+            <label htmlFor="filter-sort" className="block text-[11px] font-semibold text-[#0F2E2B]/75 dark:text-[#B8D7D1]/80 mb-1">
               Sort By
             </label>
             <select
               id="filter-sort"
               value={sortBy}
               onChange={(e) => updateParam('sort', e.target.value, 'relevance')}
-              className="w-full h-10 px-3 rounded-xl bg-[#F4F7FC] dark:bg-[#0B1220] border border-slate-200 dark:border-slate-700 text-xs sm:text-sm text-[#1E293B] dark:text-white focus:border-[#2563EB] focus:outline-none"
+              className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#031B19]/85 border border-[#0F766E]/25 dark:border-[#14B8A6]/35 text-xs sm:text-sm text-[#062F2C] dark:text-white focus:border-[#22D3EE] focus:outline-none"
             >
               <option value="relevance">Relevance</option>
               <option value="alphabetical">Alphabetical (A–Z)</option>
@@ -329,22 +341,22 @@ export function ToolsDirectoryPage() {
           </div>
         </div>
 
-        {/* Category Segmented Tabs */}
+        {/* All 15 Category Filter Tabs */}
         <div className="flex flex-wrap gap-2 pt-1" role="tablist" aria-label="Filter by HR category">
           <button
             type="button"
             role="tab"
             aria-selected={selectedCategory === 'all'}
             onClick={() => updateParam('category', 'all')}
-            className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
+            className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
               selectedCategory === 'all'
-                ? 'bg-[#2563EB] text-white'
-                : 'bg-[#F4F7FC] dark:bg-[#0B1220] text-[#68738A] dark:text-slate-300 hover:text-[#172554] dark:hover:text-white'
+                ? 'bg-gradient-to-r from-[#14B8A6] to-[#0F766E] text-white shadow-[0_0_12px_rgba(20,184,166,0.45)]'
+                : 'bg-[#0F766E]/10 dark:bg-[#031B19]/70 text-[#0F2E2B] dark:text-[#B8D7D1] hover:bg-[#14B8A6]/20'
             }`}
           >
             All Categories ({HR_TOOLS.length})
           </button>
-          {TOOL_CATEGORIES.map((cat) => {
+          {PREMIUM_CATEGORIES.map((cat) => {
             const isActive = selectedCategory === cat.id;
             return (
               <button
@@ -353,13 +365,13 @@ export function ToolsDirectoryPage() {
                 role="tab"
                 aria-selected={isActive}
                 onClick={() => updateParam('category', cat.id)}
-                className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-colors whitespace-nowrap ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
                   isActive
-                    ? 'bg-[#2563EB] text-white'
-                    : 'bg-[#F4F7FC] dark:bg-[#0B1220] text-[#68738A] dark:text-slate-300 hover:text-[#172554] dark:hover:text-white'
+                    ? 'bg-gradient-to-r from-[#14B8A6] to-[#0F766E] text-white shadow-[0_0_12px_rgba(20,184,166,0.45)]'
+                    : 'bg-[#0F766E]/10 dark:bg-[#031B19]/70 text-[#0F2E2B] dark:text-[#B8D7D1] hover:bg-[#14B8A6]/20'
                 }`}
               >
-                {cat.name}
+                {cat.shortName}
               </button>
             );
           })}
@@ -369,15 +381,15 @@ export function ToolsDirectoryPage() {
       {/* Active Filter Chips & Result Count */}
       <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
         <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs sm:text-sm font-medium text-[#68738A] dark:text-slate-400 tabular-nums mr-1">
-            Showing <strong className="text-[#172554] dark:text-white">{filteredTools.length}</strong> of {HR_TOOLS.length} tools
+          <p className="text-xs sm:text-sm font-medium text-[#0F2E2B]/75 dark:text-[#B8D7D1]/85 tabular-nums mr-1">
+            Showing <strong className="text-[#062F2C] dark:text-white">{filteredTools.length}</strong> of {HR_TOOLS.length} tools
           </p>
           {activeChips.map((chip) => (
             <button
               key={chip.key}
               type="button"
               onClick={chip.onRemove}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#DBEAFE]/70 dark:bg-[#2563EB]/20 text-[#172554] dark:text-blue-200 text-xs font-medium hover:bg-[#DBEAFE] transition-colors"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#14B8A6]/15 border border-[#14B8A6]/35 text-[#062F2C] dark:text-[#22D3EE] text-xs font-medium hover:bg-[#14B8A6]/25 transition-colors cursor-pointer"
             >
               <span>{chip.label}</span>
               <X className="w-3 h-3" aria-hidden="true" />
@@ -389,7 +401,7 @@ export function ToolsDirectoryPage() {
           <button
             type="button"
             onClick={clearAllFilters}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] dark:text-[#60A5FA] hover:underline whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F97316] dark:text-[#D6A84F] hover:underline whitespace-nowrap cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             Clear All Filters
@@ -399,16 +411,16 @@ export function ToolsDirectoryPage() {
 
       {/* Country Context Banner */}
       {activeCountryMeta && (
-        <div className="mb-6 px-4 py-3 rounded-xl bg-white dark:bg-[#111A2E] border border-slate-200/80 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
-          <p className="text-[#68738A] dark:text-slate-300">
-            <strong className="text-[#172554] dark:text-white">
+        <div className="mb-6 px-4 py-3 rounded-xl hr-glass-card flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+          <p className="text-[#0F2E2B]/80 dark:text-[#B8D7D1]">
+            <strong className="text-[#062F2C] dark:text-white">
               {activeCountryMeta.flag} {activeCountryMeta.name} ({activeCountryMeta.currency})
             </strong>{' '}
             selected as default currency preference. All calculators use manual editable rates.
           </p>
           <Link
             to={activeCountryMeta.path}
-            className="text-[#2563EB] dark:text-[#60A5FA] font-semibold hover:underline whitespace-nowrap"
+            className="text-[#0F766E] dark:text-[#22D3EE] font-semibold hover:underline whitespace-nowrap"
           >
             Open {activeCountryMeta.shortName} Country Guide
           </Link>
@@ -417,17 +429,17 @@ export function ToolsDirectoryPage() {
 
       {/* Tool Grid or Empty State */}
       {filteredTools.length === 0 ? (
-        <div className="bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-12 text-center">
-          <p className="text-base font-semibold text-[#172554] dark:text-white">
+        <div className="hr-glass-card rounded-2xl p-12 text-center">
+          <p className="text-base font-semibold text-[#062F2C] dark:text-white">
             No HR tools match your current filters
           </p>
-          <p className="text-sm text-[#68738A] dark:text-slate-400 mt-1.5">
+          <p className="text-sm text-[#0F2E2B]/75 dark:text-[#B8D7D1]/80 mt-1.5">
             Try removing one of the active filters or searching with broader keywords.
           </p>
           <button
             type="button"
             onClick={clearAllFilters}
-            className="mt-5 h-10 px-5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors"
+            className="mt-5 hr-cta-orange h-10 px-6 rounded-full text-white text-sm font-bold cursor-pointer"
           >
             Clear All Filters
           </button>
@@ -441,7 +453,7 @@ export function ToolsDirectoryPage() {
       )}
 
       {/* Directory Content Advertisement (300x250_1) */}
-      <div className="mt-14">
+      <div className="mt-14 flex justify-center">
         <Adsterra300x250 slotId="tools-directory-300x250" />
       </div>
     </div>

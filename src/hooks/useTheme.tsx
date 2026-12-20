@@ -14,17 +14,15 @@ const STORAGE_KEY = 'rajhrbox-theme';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === 'undefined') return 'light';
+    if (typeof window === 'undefined') return 'dark';
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
       if (stored === 'light' || stored === 'dark') return stored;
-      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        return 'dark';
-      }
     } catch {
       // Ignore storage access errors
     }
-    return 'light';
+    // Dark emerald futuristic HR theme is the default brand experience
+    return 'dark';
   });
 
   useEffect(() => {

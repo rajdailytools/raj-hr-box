@@ -20,12 +20,20 @@ function extractMatches(filePath, regex) {
 const staticRoutes = [
   { path: '/', priority: '1.0', changefreq: 'weekly' },
   { path: '/tools', priority: '0.9', changefreq: 'weekly' },
+  { path: '/categories', priority: '0.9', changefreq: 'weekly' },
+  { path: '/countries', priority: '0.8', changefreq: 'monthly' },
   { path: '/about', priority: '0.5', changefreq: 'monthly' },
   { path: '/contact', priority: '0.5', changefreq: 'monthly' },
   { path: '/privacy-policy', priority: '0.3', changefreq: 'yearly' },
   { path: '/disclaimer', priority: '0.3', changefreq: 'yearly' },
   { path: '/terms', priority: '0.3', changefreq: 'yearly' },
 ];
+
+// Extract real published 15 category paths from src/data/categories15.ts
+const categoryPaths = extractMatches(
+  resolve(rootDir, 'src/data/categories15.ts'),
+  /path:\s*'(\/category\/[a-z0-9-]+\/?)'/g
+);
 
 // Extract real published country paths from src/data/countries.ts
 const countryPaths = extractMatches(
@@ -47,7 +55,7 @@ const seen = new Set();
 const entries = [];
 
 function addEntry(path, priority, changefreq) {
-  if (!path || path.includes('?') || path === '/404') return;
+  if (!path || path.includes('?') || path === '/404' || path === '/saved') return;
   if (seen.has(path)) return;
   seen.add(path);
   entries.push({ loc: `${SITE_URL}${path}`, priority, changefreq });
@@ -55,6 +63,9 @@ function addEntry(path, priority, changefreq) {
 
 for (const route of staticRoutes) {
   addEntry(route.path, route.priority, route.changefreq);
+}
+for (const catPath of categoryPaths) {
+  addEntry(catPath, '0.85', 'weekly');
 }
 for (const cPath of countryPaths) {
   addEntry(cPath, '0.8', 'monthly');
@@ -77,5 +88,5 @@ const xml = [
 const outputPath = resolve(rootDir, 'public/sitemap.xml');
 writeFileSync(outputPath, xml, 'utf8');
 console.log(
-  `Generated public/sitemap.xml with ${entries.length} unique URLs (${countryPaths.length} countries, ${existingToolPaths.length + catalogueToolPaths.length} tools).`
+  `Generated public/sitemap.xml with ${entries.length} unique URLs (${staticRoutes.length} static, ${categoryPaths.length} categories, ${countryPaths.length} countries, ${existingToolPaths.length + catalogueToolPaths.length} tools).`
 );

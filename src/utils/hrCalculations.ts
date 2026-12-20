@@ -1867,4 +1867,514 @@ export const CALCULATOR_DEFINITIONS: Record<string, CalculatorDefinition> = {
       };
     },
   },
+
+  /* ---------------- F. MISSING CORE & SPECIALTY HR CALCULATORS (8) ---------------- */
+  'employee-cost-calculator': {
+    slug: 'employee-cost-calculator',
+    supportsCurrency: true,
+    fields: [
+      { id: 'annualBaseSalary', label: 'Annual Gross Base Salary', type: 'currency', defaultValue: '60000', required: true },
+      { id: 'employerTaxPct', label: 'Employer Payroll Taxes / Statutory (%)', type: 'percent', defaultValue: '8', hint: 'Enter your local employer contribution percentage manually.' },
+      { id: 'annualBenefits', label: 'Health Insurance & Benefits (Annual)', type: 'currency', defaultValue: '6500' },
+      { id: 'retirementMatchPct', label: 'Retirement / Pension Match (%)', type: 'percent', defaultValue: '4' },
+      { id: 'equipmentOverhead', label: 'Equipment, Software & Workspace (Annual)', type: 'currency', defaultValue: '3200' },
+      { id: 'trainingAllowance', label: 'Annual Training & Bonus Budget', type: 'currency', defaultValue: '2000' },
+      { id: 'annualBillableHours', label: 'Productive Hours / Year', type: 'number', defaultValue: '1920', min: 100, max: 3500, step: '10' },
+    ],
+    formulaDisplay: 'Total Annual Cost = Base Salary + Employer Taxes + Benefits + Pension Match + Overhead + Training',
+    methodology: [
+      'Quantifies the fully loaded employer cost to keep one employee on payroll for a full year.',
+      'Derives monthly, daily (260 weekdays), and effective hourly cost rates for project pricing and budgeting.',
+    ],
+    assumptions: [
+      'All employer tax and contribution percentages must be entered manually; no statutory rates are hardcoded.',
+      'Includes overhead estimates only when entered by the user.',
+    ],
+    compute: (v, c) => {
+      const base = parseNum(v.annualBaseSalary);
+      const taxPct = parseNum(v.employerTaxPct || '0');
+      const benefits = parseNum(v.annualBenefits || '0');
+      const retPct = parseNum(v.retirementMatchPct || '0');
+      const overhead = parseNum(v.equipmentOverhead || '0');
+      const training = parseNum(v.trainingAllowance || '0');
+      const hours = parseNum(v.annualBillableHours || '1920');
+      const err =
+        assertPositive('Annual Base Salary', base) ||
+        assertPercent('Employer Tax Rate', taxPct, 100) ||
+        assertNonNegative('Annual Benefits', benefits) ||
+        assertPercent('Retirement Match', retPct, 50) ||
+        assertNonNegative('Equipment & Overhead', overhead) ||
+        assertNonNegative('Training & Bonus', training) ||
+        assertPositive('Productive Hours / Year', hours);
+      if (err) return { valid: false, error: err, metrics: [], breakdown: [] };
+
+      const taxAmt = (base * taxPct) / 100;
+      const retAmt = (base * retPct) / 100;
+      const addOns = taxAmt + benefits + retAmt + overhead + training;
+      const totalAnnual = base + addOns;
+      const multiplier = totalAnnual / base;
+      const fm = (x: number) => formatMoney(x, c);
+
+      return {
+        valid: true,
+        primaryLabel: 'Total Fully Loaded Employee Cost (Annual)',
+        primaryValue: fm(totalAnnual),
+        primarySubtext: `${multiplier.toFixed(2)}× base salary · +${fm(addOns)} employer overhead`,
+        metrics: [
+          { label: 'Monthly Employer Cost', value: fm(totalAnnual / 12), tone: 'primary' },
+          { label: 'Cost per Productive Hour', value: fm(totalAnnual / hours), tone: 'teal' },
+          { label: 'Overhead Multiplier', value: `${multiplier.toFixed(2)}×`, tone: 'purple' },
+          { label: 'Daily Cost (260 days)', value: fm(totalAnnual / 260), tone: 'amber' },
+        ],
+        breakdown: [
+          { label: 'Annual Gross Base Salary', value: fm(base) },
+          { label: `Employer Taxes & Statutory (${taxPct}%)`, value: `+${fm(taxAmt)}` },
+          { label: 'Health Insurance & Benefits', value: `+${fm(benefits)}` },
+          { label: `Retirement / Pension Match (${retPct}%)`, value: `+${fm(retAmt)}` },
+          { label: 'Equipment, Software & Workspace', value: `+${fm(overhead)}` },
+          { label: 'Training & Bonus Budget', value: `+${fm(training)}` },
+          { label: 'Total Fully Loaded Annual Cost', value: fm(totalAnnual), highlight: true },
+        ],
+        explanation: 'This estimate separates base salary from total employer carrying costs so founders, HR managers, and finance teams can price headcount accurately.',
+        copySummary: `Employee Cost Estimate (${c})\nBase Salary: ${fm(base)}\nEmployer Burden & Overhead: ${fm(addOns)}\nTotal Annual Cost: ${fm(totalAnnual)} (${multiplier.toFixed(2)}x)\nMonthly: ${fm(totalAnnual / 12)} | Hourly: ${fm(totalAnnual / hours)}`,
+      };
+    },
+  },
+
+  'annual-leave-calculator': {
+    slug: 'annual-leave-calculator',
+    supportsCurrency: false,
+    fields: [
+      { id: 'fullYearDays', label: 'Full-Year Annual Leave Entitlement (Days)', type: 'number', defaultValue: '24', required: true, min: 0, max: 365, step: '0.5' },
+      { id: 'employmentPct', label: 'FTE / Schedule Percentage (%)', type: 'number', defaultValue: '100', required: true, min: 10, max: 100, step: '5', hint: '100% for full-time, e.g. 60% for 3 days/week part-time' },
+      { id: 'monthsWorked', label: 'Months Worked in Leave Year', type: 'number', defaultValue: '8', required: true, min: 0.5, max: 12, step: '0.5' },
+      { id: 'carryForward', label: 'Carried-Forward Days from Last Year', type: 'number', defaultValue: '2', min: 0, max: 120, step: '0.5' },
+      { id: 'daysTaken', label: 'Annual Leave Already Taken', type: 'number', defaultValue: '6', min: 0, max: 365, step: '0.5' },
+      { id: 'hoursPerDay', label: 'Standard Work Hours per Day', type: 'number', defaultValue: '8', min: 1, max: 24, step: '0.5' },
+    ],
+    formulaDisplay: 'Pro-Rata Leave = Full-Year Days × (FTE % ÷ 100) × (Months Worked ÷ 12)',
+    methodology: [
+      'Calculates pro-rata annual leave for mid-year joiners, exiting employees, and part-time schedules.',
+      'Adds carried-forward days and subtracts leave already taken, displaying both days and hour equivalents.',
+    ],
+    assumptions: [
+      'Enter your organization’s annual leave entitlement manually—statutory minimums vary by country and tenure.',
+    ],
+    compute: (v) => {
+      const full = parseNum(v.fullYearDays);
+      const fte = parseNum(v.employmentPct);
+      const months = parseNum(v.monthsWorked);
+      const carry = parseNum(v.carryForward || '0');
+      const taken = parseNum(v.daysTaken || '0');
+      const hpd = parseNum(v.hoursPerDay || '8');
+      const err =
+        assertNonNegative('Full-Year Entitlement', full) ||
+        assertPercent('FTE Percentage', fte, 100) ||
+        assertPositive('Months Worked', months) ||
+        assertNonNegative('Carried-Forward Days', carry) ||
+        assertNonNegative('Days Already Taken', taken) ||
+        assertPositive('Hours per Day', hpd);
+      if (err) return { valid: false, error: err, metrics: [], breakdown: [] };
+      if (months > 12) return { valid: false, error: 'Months worked cannot exceed 12 months in a leave year.', metrics: [], breakdown: [] };
+
+      const proRata = full * (fte / 100) * (months / 12);
+      const available = proRata + carry - taken;
+      const monthlyRate = (full * (fte / 100)) / 12;
+
+      return {
+        valid: true,
+        primaryLabel: 'Remaining Pro-Rata Annual Leave',
+        primaryValue: `${formatNumber(available, 2)} days`,
+        primarySubtext: `${formatNumber(available * hpd, 1)} hours equivalent (${formatNumber(monthlyRate, 2)} days/month)`,
+        metrics: [
+          { label: 'Pro-Rata Earned', value: `${formatNumber(proRata, 2)} d`, tone: 'primary' },
+          { label: 'Monthly Accrual Rate', value: `${formatNumber(monthlyRate, 2)} d`, tone: 'teal' },
+          { label: 'Total Taken', value: `${formatNumber(taken, 1)} d`, tone: 'amber' },
+          { label: 'Hours Remaining', value: `${formatNumber(available * hpd, 1)} h`, tone: 'purple' },
+        ],
+        breakdown: [
+          { label: `Annual Allowance (${fte}% FTE)`, value: `${formatNumber(full * (fte / 100), 2)} days/yr` },
+          { label: `Pro-Rata for ${months} month(s)`, value: `${formatNumber(proRata, 2)} days` },
+          { label: 'Carried-Forward Balance', value: `+${formatNumber(carry, 2)} days` },
+          { label: 'Annual Leave Taken', value: `−${formatNumber(taken, 2)} days` },
+          { label: 'Net Remaining Balance', value: `${formatNumber(available, 2)} days`, highlight: true },
+        ],
+        copySummary: `Annual Leave Estimate\nPro-Rata Earned (${months} mos @ ${fte}% FTE): ${formatNumber(proRata, 2)} days\nCarry-Forward: ${formatNumber(carry, 2)} | Taken: ${formatNumber(taken, 2)}\nRemaining Balance: ${formatNumber(available, 2)} days (${formatNumber(available * hpd, 1)} hrs)`,
+      };
+    },
+  },
+
+  'shift-hours-calculator': {
+    slug: 'shift-hours-calculator',
+    supportsCurrency: true,
+    fields: [
+      { id: 'startHour', label: 'Shift Start Time (24h decimal, e.g. 9 = 9:00 AM)', type: 'number', defaultValue: '9', required: true, min: 0, max: 23.75, step: '0.25' },
+      { id: 'endHour', label: 'Shift End Time (24h decimal, e.g. 17.5 = 5:30 PM)', type: 'number', defaultValue: '17.5', required: true, min: 0, max: 23.99, step: '0.25', hint: 'Supports overnight shifts (e.g. 22 start, 6 end = 8 hrs).' },
+      { id: 'breakMinutes', label: 'Unpaid Break Duration (Minutes)', type: 'number', defaultValue: '30', min: 0, max: 240, step: '5' },
+      { id: 'shiftsPerWeek', label: 'Number of Shifts per Week', type: 'number', defaultValue: '5', min: 1, max: 7, step: '1' },
+      { id: 'hourlyRate', label: 'Optional Hourly Rate (for Shift Pay Estimate)', type: 'currency', defaultValue: '0' },
+    ],
+    formulaDisplay: 'Net Shift Hours = (End − Start [mod 24]) − (Unpaid Break ÷ 60)',
+    methodology: [
+      'Automatically detects overnight shifts when end time is earlier than start time.',
+      'Deducts unpaid breaks and computes weekly shift hours plus optional gross shift earnings.',
+    ],
+    assumptions: ['Enter times in 24-hour decimal format (e.g. 8:30 AM = 8.5, 5:15 PM = 17.25).'],
+    compute: (v, c) => {
+      const start = parseNum(v.startHour);
+      const end = parseNum(v.endHour);
+      const brk = parseNum(v.breakMinutes || '0');
+      const spw = parseNum(v.shiftsPerWeek || '5');
+      const rate = parseNum(v.hourlyRate || '0');
+      const err =
+        assertNonNegative('Shift Start Time', start) ||
+        assertNonNegative('Shift End Time', end) ||
+        assertNonNegative('Unpaid Break Minutes', brk) ||
+        assertPositive('Shifts per Week', spw) ||
+        assertNonNegative('Hourly Rate', rate);
+      if (err) return { valid: false, error: err, metrics: [], breakdown: [] };
+      if (start >= 24 || end >= 24) return { valid: false, error: 'Shift times must be between 0 and 23.99.', metrics: [], breakdown: [] };
+
+      const grossHours = end >= start ? end - start : 24 - start + end;
+      if (grossHours <= 0) return { valid: false, error: 'Shift start and end times cannot be identical.', metrics: [], breakdown: [] };
+      const breakHours = brk / 60;
+      if (breakHours >= grossHours) return { valid: false, error: 'Unpaid break cannot equal or exceed shift duration.', metrics: [], breakdown: [] };
+
+      const netShift = grossHours - breakHours;
+      const weeklyHours = netShift * spw;
+      const shiftPay = netShift * rate;
+      const fm = (x: number) => formatMoney(x, c);
+
+      return {
+        valid: true,
+        primaryLabel: 'Net Payable Shift Duration',
+        primaryValue: `${formatNumber(netShift, 2)} hrs`,
+        primarySubtext: `${end < start ? 'Overnight shift · ' : ''}${formatNumber(weeklyHours, 2)} net hrs/week (${spw} shifts)`,
+        metrics: [
+          { label: 'Gross Shift Span', value: `${formatNumber(grossHours, 2)} h`, tone: 'default' },
+          { label: 'Weekly Net Hours', value: `${formatNumber(weeklyHours, 2)} h`, tone: 'primary' },
+          { label: 'Unpaid Break', value: `${brk} min`, tone: 'amber' },
+          { label: rate > 0 ? 'Gross Pay / Shift' : 'Est. Monthly Hours', value: rate > 0 ? fm(shiftPay) : `${formatNumber(weeklyHours * 4.333, 1)} h`, tone: 'teal' },
+        ],
+        breakdown: [
+          { label: 'Gross Shift Span', value: `${formatNumber(grossHours, 2)} hrs` },
+          { label: 'Unpaid Break Deducted', value: `−${formatNumber(breakHours, 2)} hrs (${brk} min)` },
+          { label: 'Net Payable Shift Length', value: `${formatNumber(netShift, 2)} hrs`, highlight: true },
+          { label: `Weekly Total (${spw} shifts)`, value: `${formatNumber(weeklyHours, 2)} hrs` },
+          ...(rate > 0 ? [{ label: `Weekly Gross Pay (@ ${fm(rate)}/hr)`, value: fm(weeklyHours * rate) }] : []),
+        ],
+        copySummary: `Shift Hours Summary\nGross Span: ${formatNumber(grossHours, 2)} hrs | Break: ${brk} min\nNet Shift: ${formatNumber(netShift, 2)} hrs\nWeekly (${spw} shifts): ${formatNumber(weeklyHours, 2)} hrs`,
+      };
+    },
+  },
+
+  'performance-score-calculator': {
+    slug: 'performance-score-calculator',
+    supportsCurrency: false,
+    fields: [
+      { id: 'kpiScore', label: 'KPI / Goal Achievement Score (0–100)', type: 'number', defaultValue: '88', required: true, min: 0, max: 120 },
+      { id: 'kpiWeight', label: 'KPI Weight (%)', type: 'percent', defaultValue: '50' },
+      { id: 'qualityScore', label: 'Work Quality & Execution (0–100)', type: 'number', defaultValue: '84', required: true, min: 0, max: 120 },
+      { id: 'qualityWeight', label: 'Quality Weight (%)', type: 'percent', defaultValue: '25' },
+      { id: 'collabScore', label: 'Collaboration & Ownership (0–100)', type: 'number', defaultValue: '92', required: true, min: 0, max: 120 },
+      { id: 'collabWeight', label: 'Collaboration Weight (%)', type: 'percent', defaultValue: '15' },
+      { id: 'attendanceScore', label: 'Reliability & Attendance (0–100)', type: 'number', defaultValue: '95', required: true, min: 0, max: 120 },
+      { id: 'attendanceWeight', label: 'Reliability Weight (%)', type: 'percent', defaultValue: '10' },
+    ],
+    formulaDisplay: 'Weighted Score = Σ (Category Score × Weight) ÷ Σ Weights',
+    methodology: [
+      'Normalizes category weights automatically if they do not sum to 100%, or confirms exact weighted contribution when total equals 100%.',
+      'Displays both percentage (0–100) and standard 5-point appraisal rating equivalents.',
+    ],
+    assumptions: ['Performance rating bands (Exceeds / Meets / Developing) are illustrative—configure labels per your HR appraisal policy.'],
+    compute: (v) => {
+      const s1 = parseNum(v.kpiScore);
+      const w1 = parseNum(v.kpiWeight || '0');
+      const s2 = parseNum(v.qualityScore);
+      const w2 = parseNum(v.qualityWeight || '0');
+      const s3 = parseNum(v.collabScore);
+      const w3 = parseNum(v.collabWeight || '0');
+      const s4 = parseNum(v.attendanceScore);
+      const w4 = parseNum(v.attendanceWeight || '0');
+      const err =
+        assertNonNegative('KPI Score', s1) ||
+        assertNonNegative('Quality Score', s2) ||
+        assertNonNegative('Collaboration Score', s3) ||
+        assertNonNegative('Reliability Score', s4) ||
+        assertNonNegative('KPI Weight', w1) ||
+        assertNonNegative('Quality Weight', w2) ||
+        assertNonNegative('Collaboration Weight', w3) ||
+        assertNonNegative('Reliability Weight', w4);
+      if (err) return { valid: false, error: err, metrics: [], breakdown: [] };
+      const totalWeight = w1 + w2 + w3 + w4;
+      if (totalWeight <= 0) return { valid: false, error: 'At least one category weight must be greater than zero.', metrics: [], breakdown: [] };
+
+      const weighted = (s1 * w1 + s2 * w2 + s3 * w3 + s4 * w4) / totalWeight;
+      const fivePoint = (weighted / 100) * 5;
+      const band =
+        weighted >= 90 ? 'Exceeds Expectations' : weighted >= 75 ? 'Meets Expectations' : weighted >= 60 ? 'Developing / Partial' : 'Needs Improvement';
+
+      return {
+        valid: true,
+        primaryLabel: 'Weighted Performance Score',
+        primaryValue: `${weighted.toFixed(1)} / 100`,
+        primarySubtext: `${fivePoint.toFixed(2)} / 5.00 scale · ${band}`,
+        metrics: [
+          { label: '5-Point Rating', value: `${fivePoint.toFixed(2)} / 5`, tone: 'primary' },
+          { label: 'Illustrative Band', value: band, tone: weighted >= 75 ? 'teal' : 'amber' },
+          { label: 'Total Weights Entered', value: `${totalWeight}%`, tone: totalWeight === 100 ? 'default' : 'amber' },
+          { label: 'Highest Factor', value: `${Math.max(s1, s2, s3, s4)} / 100`, tone: 'purple' },
+        ],
+        breakdown: [
+          { label: `KPI / Goals (${w1}%)`, value: `${s1} → +${((s1 * w1) / totalWeight).toFixed(2)}` },
+          { label: `Work Quality (${w2}%)`, value: `${s2} → +${((s2 * w2) / totalWeight).toFixed(2)}` },
+          { label: `Collaboration (${w3}%)`, value: `${s3} → +${((s3 * w3) / totalWeight).toFixed(2)}` },
+          { label: `Reliability & Attendance (${w4}%)`, value: `${s4} → +${((s4 * w4) / totalWeight).toFixed(2)}` },
+          { label: 'Final Weighted Score', value: `${weighted.toFixed(2)} / 100`, highlight: true },
+        ],
+        copySummary: `Performance Score Summary\nWeighted Score: ${weighted.toFixed(1)} / 100 (${fivePoint.toFixed(2)} / 5.00)\nBand: ${band}`,
+      };
+    },
+  },
+
+  'hr-budget-calculator': {
+    slug: 'hr-budget-calculator',
+    supportsCurrency: true,
+    fields: [
+      { id: 'headcount', label: 'Planned Average Headcount', type: 'number', defaultValue: '40', required: true, min: 1, step: '1' },
+      { id: 'payrollBudget', label: 'Annual Salaries & Bonuses Budget', type: 'currency', defaultValue: '2400000', required: true },
+      { id: 'benefitsBudget', label: 'Annual Benefits & Employer Taxes', type: 'currency', defaultValue: '420000' },
+      { id: 'recruitingBudget', label: 'Recruitment & Hiring Spend', type: 'currency', defaultValue: '85000' },
+      { id: 'trainingBudget', label: 'Learning, Training & Engagement', type: 'currency', defaultValue: '60000' },
+      { id: 'hrTechBudget', label: 'HR Software, ATS & Compliance Tools', type: 'currency', defaultValue: '35000' },
+      { id: 'contingencyPct', label: 'Contingency Buffer (%)', type: 'percent', defaultValue: '5' },
+    ],
+    formulaDisplay: 'Total HR Budget = (Payroll + Benefits + Recruiting + Training + HR Tech) × (1 + Contingency %)',
+    methodology: [
+      'Aggregates core people-operations budget lines and allocates per-employee annual and monthly run-rates.',
+    ],
+    assumptions: ['Contingency reserve covers unplanned attrition backfills, off-cycle adjustments, or compliance fees.'],
+    compute: (v, c) => {
+      const hc = parseNum(v.headcount);
+      const payroll = parseNum(v.payrollBudget);
+      const benefits = parseNum(v.benefitsBudget || '0');
+      const rec = parseNum(v.recruitingBudget || '0');
+      const trn = parseNum(v.trainingBudget || '0');
+      const tech = parseNum(v.hrTechBudget || '0');
+      const contPct = parseNum(v.contingencyPct || '0');
+      const err =
+        assertPositive('Planned Headcount', hc) ||
+        assertNonNegative('Salaries & Bonuses', payroll) ||
+        assertNonNegative('Benefits & Taxes', benefits) ||
+        assertNonNegative('Recruitment Spend', rec) ||
+        assertNonNegative('Training Budget', trn) ||
+        assertNonNegative('HR Tech Budget', tech) ||
+        assertPercent('Contingency Buffer', contPct, 50);
+      if (err) return { valid: false, error: err, metrics: [], breakdown: [] };
+
+      const subtotal = payroll + benefits + rec + trn + tech;
+      const contingency = subtotal * (contPct / 100);
+      const total = subtotal + contingency;
+      const fm = (x: number) => formatMoney(x, c);
+
+      return {
+        valid: true,
+        primaryLabel: 'Total Annual HR Budget',
+        primaryValue: fm(total),
+        primarySubtext: `${fm(total / hc)} per employee / year · ${fm(total / 12)} monthly run-rate`,
+        metrics: [
+          { label: 'Budget / Employee', value: fm(total / hc), tone: 'primary' },
+          { label: 'Monthly HR Spend', value: fm(total / 12), tone: 'teal' },
+          { label: 'Payroll Share', value: `${subtotal > 0 ? ((payroll / subtotal) * 100).toFixed(1) : '0.0'}%`, tone: 'purple' },
+          { label: 'Contingency Reserve', value: fm(contingency), tone: 'amber' },
+        ],
+        breakdown: [
+          { label: 'Annual Salaries & Bonuses', value: fm(payroll) },
+          { label: 'Benefits & Employer Taxes', value: fm(benefits) },
+          { label: 'Recruitment & Hiring', value: fm(rec) },
+          { label: 'Training & Engagement', value: fm(trn) },
+          { label: 'HR Software & Compliance', value: fm(tech) },
+          { label: `Contingency Buffer (${contPct}%)`, value: `+${fm(contingency)}` },
+          { label: 'Total Annual HR Budget', value: fm(total), highlight: true },
+        ],
+        copySummary: `Annual HR Budget (${c})\nHeadcount: ${hc}\nSubtotal: ${fm(subtotal)}\nContingency (${contPct}%): ${fm(contingency)}\nTotal Budget: ${fm(total)} (${fm(total / hc)}/employee)`,
+      };
+    },
+  },
+
+  'employee-engagement-enps-calculator': {
+    slug: 'employee-engagement-enps-calculator',
+    supportsCurrency: false,
+    fields: [
+      { id: 'promoters', label: 'Promoters (Score 9–10)', type: 'number', defaultValue: '42', required: true, min: 0, step: '1' },
+      { id: 'passives', label: 'Passives (Score 7–8)', type: 'number', defaultValue: '28', required: true, min: 0, step: '1' },
+      { id: 'detractors', label: 'Detractors (Score 0–6)', type: 'number', defaultValue: '10', required: true, min: 0, step: '1' },
+    ],
+    formulaDisplay: 'eNPS = % Promoters (9–10) − % Detractors (0–6) [Range: −100 to +100]',
+    methodology: [
+      'Uses the standard Employee Net Promoter Score methodology comparing workplace advocates against detractors.',
+    ],
+    assumptions: ['Always review eNPS alongside qualitative anonymous feedback comments.'],
+    compute: (v) => {
+      const p = parseNum(v.promoters || '0');
+      const pass = parseNum(v.passives || '0');
+      const d = parseNum(v.detractors || '0');
+      const err = assertNonNegative('Promoters', p) || assertNonNegative('Passives', pass) || assertNonNegative('Detractors', d);
+      if (err) return { valid: false, error: err, metrics: [], breakdown: [] };
+      const total = p + pass + d;
+      if (total <= 0) return { valid: false, error: 'Total survey responses must be greater than zero.', metrics: [], breakdown: [] };
+
+      const pPct = (p / total) * 100;
+      const passPct = (pass / total) * 100;
+      const dPct = (d / total) * 100;
+      const enps = pPct - dPct;
+      const toneLabel = enps >= 50 ? 'Strong Advocacy' : enps >= 10 ? 'Positive' : enps >= 0 ? 'Neutral' : 'Needs Attention';
+
+      return {
+        valid: true,
+        primaryLabel: 'Employee Net Promoter Score (eNPS)',
+        primaryValue: `${enps >= 0 ? '+' : ''}${enps.toFixed(1)}`,
+        primarySubtext: `${total} total responses · ${toneLabel}`,
+        metrics: [
+          { label: 'Promoters (9–10)', value: `${pPct.toFixed(1)}%`, tone: 'teal' },
+          { label: 'Passives (7–8)', value: `${passPct.toFixed(1)}%`, tone: 'default' },
+          { label: 'Detractors (0–6)', value: `${dPct.toFixed(1)}%`, tone: 'rose' },
+          { label: 'Total Respondents', value: String(total), tone: 'primary' },
+        ],
+        breakdown: [
+          { label: `Promoters (${p})`, value: `${pPct.toFixed(2)}%` },
+          { label: `Passives (${pass})`, value: `${passPct.toFixed(2)}%` },
+          { label: `Detractors (${d})`, value: `${dPct.toFixed(2)}%` },
+          { label: 'eNPS (% Promoters − % Detractors)', value: `${enps >= 0 ? '+' : ''}${enps.toFixed(1)}`, highlight: true },
+        ],
+        copySummary: `eNPS Summary\nResponses: ${total} (Promoters: ${p}, Passives: ${pass}, Detractors: ${d})\neNPS Score: ${enps >= 0 ? '+' : ''}${enps.toFixed(1)} (${toneLabel})`,
+      };
+    },
+  },
+
+  'probation-period-calculator': {
+    slug: 'probation-period-calculator',
+    supportsCurrency: false,
+    fields: [
+      { id: 'joiningDate', label: 'Employee Joining Date', type: 'date', defaultValue: '2026-01-15', required: true },
+      { id: 'durationValue', label: 'Probation Duration', type: 'number', defaultValue: '90', required: true, min: 1, max: 365, step: '1' },
+      {
+        id: 'durationUnit',
+        label: 'Duration Unit',
+        type: 'select',
+        defaultValue: 'days',
+        options: [
+          { value: 'days', label: 'Calendar Days' },
+          { value: 'months', label: 'Calendar Months' },
+        ],
+      },
+      { id: 'reviewLeadDays', label: 'Mid/Final Review Reminder Before End (Days)', type: 'number', defaultValue: '14', min: 0, max: 120, step: '1' },
+    ],
+    formulaDisplay: 'Probation End Date = Joining Date + Probation Duration (Calendar Days or Months)',
+    methodology: [
+      'Calculates the exact confirmation review date, mid-point check-in date, and final probation completion date.',
+    ],
+    assumptions: ['Uses calendar arithmetic; confirm exact confirmation rules against your signed employment letter and local labor laws.'],
+    compute: (v) => {
+      if (!v.joiningDate) return { valid: false, error: 'Please select an employee joining date.', metrics: [], breakdown: [] };
+      const start = new Date(v.joiningDate + 'T00:00:00');
+      if (Number.isNaN(start.getTime())) return { valid: false, error: 'Please enter a valid joining date.', metrics: [], breakdown: [] };
+      const dur = parseNum(v.durationValue);
+      const lead = parseNum(v.reviewLeadDays || '0');
+      const err = assertPositive('Probation Duration', dur) || assertNonNegative('Review Reminder Days', lead);
+      if (err) return { valid: false, error: err, metrics: [], breakdown: [] };
+
+      const end = new Date(start.getTime());
+      if (v.durationUnit === 'months') {
+        end.setMonth(end.getMonth() + Math.round(dur));
+      } else {
+        end.setDate(end.getDate() + Math.round(dur));
+      }
+      const totalDays = Math.round((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+      const mid = new Date(start.getTime() + Math.round(totalDays / 2) * 86400000);
+      const review = new Date(end.getTime() - Math.round(lead) * 86400000);
+      const fmt = (d: Date) => d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+
+      return {
+        valid: true,
+        primaryLabel: 'Probation End Date',
+        primaryValue: fmt(end),
+        primarySubtext: `${totalDays} total calendar days from ${fmt(start)}`,
+        metrics: [
+          { label: 'Mid-Point Check-In', value: fmt(mid), tone: 'teal' },
+          { label: 'Pre-End Review Date', value: fmt(review), tone: 'amber' },
+          { label: 'Total Duration', value: `${totalDays} days`, tone: 'primary' },
+          { label: 'Confirmation Date (+1d)', value: fmt(new Date(end.getTime() + 86400000)), tone: 'purple' },
+        ],
+        breakdown: [
+          { label: 'Joining Date', value: fmt(start) },
+          { label: 'Mid-Point Review Target', value: fmt(mid) },
+          { label: `Final Review Reminder (−${lead} days)`, value: fmt(review) },
+          { label: 'Probation End Date', value: fmt(end), highlight: true },
+        ],
+        copySummary: `Probation Schedule\nJoining: ${fmt(start)}\nMid-Point: ${fmt(mid)}\nFinal Review: ${fmt(review)}\nProbation Ends: ${fmt(end)} (${totalDays} days)`,
+      };
+    },
+  },
+
+  'resume-score-calculator': {
+    slug: 'resume-score-calculator',
+    supportsCurrency: false,
+    fields: [
+      { id: 'totalKeywords', label: 'Target Keywords in Job Description', type: 'number', defaultValue: '16', required: true, min: 1, max: 100, step: '1' },
+      { id: 'matchedKeywords', label: 'Keywords Present on Resume', type: 'number', defaultValue: '12', required: true, min: 0, max: 100, step: '1' },
+      { id: 'quantifiedBullets', label: 'Measurable Achievement Bullet Points', type: 'number', defaultValue: '6', min: 0, max: 50, step: '1' },
+      { id: 'sectionsComplete', label: 'Core Sections Complete (of 5)', type: 'number', defaultValue: '5', min: 1, max: 5, step: '1', hint: 'Contact, Summary, Experience, Skills, Education' },
+      { id: 'pageCount', label: 'Total Resume Pages', type: 'number', defaultValue: '2', min: 1, max: 10, step: '1' },
+    ],
+    formulaDisplay: 'Readiness Score = Keyword Match (50%) + Quantified Impact (25%) + Structure (15%) + Length Fit (10%)',
+    methodology: [
+      'Evaluates resume completeness against a job description checklist locally in your browser without uploading files.',
+    ],
+    assumptions: ['This score is a structured self-check heuristic, not a prediction of any proprietary ATS ranking algorithm.'],
+    compute: (v) => {
+      const totalKw = parseNum(v.totalKeywords);
+      const matched = parseNum(v.matchedKeywords || '0');
+      const quant = parseNum(v.quantifiedBullets || '0');
+      const sections = parseNum(v.sectionsComplete || '5');
+      const pages = parseNum(v.pageCount || '1');
+      const err =
+        assertPositive('Target Keywords', totalKw) ||
+        assertNonNegative('Matched Keywords', matched) ||
+        assertNonNegative('Quantified Bullets', quant) ||
+        assertPositive('Core Sections', sections) ||
+        assertPositive('Resume Pages', pages);
+      if (err) return { valid: false, error: err, metrics: [], breakdown: [] };
+      if (matched > totalKw) return { valid: false, error: 'Matched keywords cannot exceed total job description keywords.', metrics: [], breakdown: [] };
+      if (sections > 5) return { valid: false, error: 'Core sections cannot exceed 5.', metrics: [], breakdown: [] };
+
+      const kwScore = (matched / totalKw) * 50;
+      const quantScore = Math.min(25, (quant / 6) * 25);
+      const structScore = (sections / 5) * 15;
+      const lengthScore = pages <= 2 ? 10 : pages === 3 ? 6 : 3;
+      const totalScore = kwScore + quantScore + structScore + lengthScore;
+      const status = totalScore >= 80 ? 'Strong Match' : totalScore >= 60 ? 'Good Foundation' : 'Needs Tailoring';
+
+      return {
+        valid: true,
+        primaryLabel: 'Resume Readiness Score',
+        primaryValue: `${totalScore.toFixed(0)} / 100`,
+        primarySubtext: `${status} · ${matched}/${totalKw} target keywords matched (${((matched / totalKw) * 100).toFixed(0)}%)`,
+        metrics: [
+          { label: 'Keyword Match (50 pts)', value: `${kwScore.toFixed(1)}`, tone: 'primary' },
+          { label: 'Quantified Impact (25 pts)', value: `${quantScore.toFixed(1)}`, tone: 'teal' },
+          { label: 'Section Structure (15 pts)', value: `${structScore.toFixed(1)}`, tone: 'purple' },
+          { label: 'Length Fit (10 pts)', value: `${lengthScore.toFixed(1)}`, tone: pages <= 2 ? 'default' : 'amber' },
+        ],
+        breakdown: [
+          { label: `Keyword Alignment (${matched}/${totalKw})`, value: `${kwScore.toFixed(1)} / 50` },
+          { label: `Measurable Bullets (${quant})`, value: `${quantScore.toFixed(1)} / 25` },
+          { label: `Core Sections (${sections}/5)`, value: `${structScore.toFixed(1)} / 15` },
+          { label: `Page Length Fit (${pages} page${pages > 1 ? 's' : ''})`, value: `${lengthScore.toFixed(1)} / 10` },
+          { label: 'Total Readiness Score', value: `${totalScore.toFixed(1)} / 100`, highlight: true },
+        ],
+        copySummary: `Resume Readiness Score: ${totalScore.toFixed(0)}/100 (${status})\nKeywords: ${matched}/${totalKw} | Quantified Bullets: ${quant} | Sections: ${sections}/5 | Pages: ${pages}`,
+      };
+    },
+  },
 };

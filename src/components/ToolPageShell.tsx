@@ -1,10 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, ChevronDown, ChevronRight, ShieldCheck } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronRight, Heart, ShieldCheck } from 'lucide-react';
 import { getCategoryById, getToolBySlug, HR_TOOLS, type HRToolMeta } from '../data/tools';
 import { SeoHead } from './SeoHead';
 import { ToolIcon } from './ToolIcon';
 import { useRecentTools } from '../hooks/useRecentTools';
+import { useSavedTools } from '../hooks/useSavedTools';
 import { Adsterra300x250 } from './ads/Adsterra300x250';
 import { Adsterra320x50 } from './ads/Adsterra320x50';
 
@@ -24,8 +25,10 @@ export function ToolPageShell({
   assumptions,
 }: ToolPageShellProps) {
   const { recordToolVisit } = useRecentTools();
+  const { isSaved, toggleSaved } = useSavedTools();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const primaryCategory = getCategoryById(tool.primaryCategory);
+  const saved = isSaved(tool.slug);
 
   useEffect(() => {
     recordToolVisit(tool.slug);
@@ -131,28 +134,44 @@ export function ToolPageShell({
 
       {/* Tool Header */}
       <header className="mb-8 no-print">
-        <div className="flex items-start gap-4">
-          <div className="w-12 h-12 rounded-xl bg-[#3157D5]/10 dark:bg-[#3157D5]/20 text-[#3157D5] dark:text-[#7C9BFF] flex items-center justify-center shrink-0 mt-0.5">
-            <ToolIcon name={tool.iconName} className="w-6 h-6" />
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-xl bg-[#0F766E]/15 dark:bg-[#07312D] border border-[#0F766E]/25 dark:border-[#14B8A6]/40 text-[#0F766E] dark:text-[#22D3EE] flex items-center justify-center shrink-0 mt-0.5 shadow-[0_0_18px_rgba(20,184,166,0.2)]">
+              <ToolIcon name={tool.iconName} className="w-6 h-6" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-bold text-[#0F766E] dark:text-[#D6A84F] mb-1">
+                {primaryCategory?.name} · Free Online HR Tool
+              </p>
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#062F2C] dark:text-white tracking-tight text-balance">
+                {tool.name}
+              </h1>
+              <p className="mt-2 text-sm sm:text-base text-[#0F2E2B]/75 dark:text-[#B8D7D1]/85 max-w-3xl leading-relaxed">
+                {tool.shortDescription}
+              </p>
+            </div>
           </div>
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-[#3157D5] dark:text-[#7C9BFF] mb-1">
-              {primaryCategory?.name} · Free Online HR Tool
-            </p>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-[#101B3D] dark:text-white tracking-tight text-balance">
-              {tool.name}
-            </h1>
-            <p className="mt-2 text-sm sm:text-base text-[#68738A] dark:text-slate-300 max-w-3xl leading-relaxed">
-              {tool.shortDescription}
-            </p>
-          </div>
+
+          <button
+            type="button"
+            onClick={() => toggleSaved(tool.slug)}
+            aria-pressed={saved}
+            className={`shrink-0 inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full border text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+              saved
+                ? 'bg-[#F97316]/15 border-[#F97316]/55 text-[#F97316]'
+                : 'hr-glass-card text-[#062F2C] dark:text-[#B8D7D1] hover:border-[#F97316]/55 hover:text-[#F97316]'
+            }`}
+          >
+            <Heart className={`w-4 h-4 ${saved ? 'fill-[#F97316]' : ''}`} aria-hidden="true" />
+            <span>{saved ? 'Saved' : 'Save Tool'}</span>
+          </button>
         </div>
 
         {/* Browser-Side Privacy Notice */}
-        <div className="mt-5 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white dark:bg-[#131C35] border border-slate-200/80 dark:border-slate-800 text-xs sm:text-sm text-[#68738A] dark:text-slate-300">
-          <ShieldCheck className="w-4 h-4 text-[#16B8A6] shrink-0" aria-hidden="true" />
+        <div className="mt-5 flex items-center gap-2.5 px-4 py-3 rounded-xl hr-glass-card text-xs sm:text-sm text-[#0F2E2B]/80 dark:text-[#B8D7D1]/90">
+          <ShieldCheck className="w-4 h-4 text-[#14B8A6] shrink-0" aria-hidden="true" />
           <span>
-            <strong className="font-semibold text-[#172033] dark:text-white">Privacy Notice:</strong>{' '}
+            <strong className="font-semibold text-[#062F2C] dark:text-white">Privacy Notice:</strong>{' '}
             All inputs and generated HR documents are processed locally in your browser. Private employee data is never uploaded to external servers.
           </span>
         </div>

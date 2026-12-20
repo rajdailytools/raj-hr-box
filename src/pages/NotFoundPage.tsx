@@ -15,13 +15,13 @@ export function NotFoundPage() {
         noIndex
       />
 
-      <p className="font-mono text-sm font-bold text-[#2563EB] dark:text-[#60A5FA] mb-2">
+      <p className="font-mono text-sm font-bold text-[#0F766E] dark:text-[#D6A84F] mb-2">
         404 · Route Not Found
       </p>
-      <h1 className="text-3xl sm:text-4xl font-extrabold text-[#172554] dark:text-white tracking-tight">
+      <h1 className="text-3xl sm:text-4xl font-extrabold text-[#062F2C] dark:text-white tracking-tight">
         We couldn&apos;t find that HR page
       </h1>
-      <p className="mt-3 text-sm sm:text-base text-[#68738A] dark:text-slate-300 max-w-xl mx-auto leading-relaxed">
+      <p className="mt-3 text-sm sm:text-base text-[#0F2E2B]/75 dark:text-[#B8D7D1]/85 max-w-xl mx-auto leading-relaxed">
         The link may have been mistyped or moved. Jump back to the homepage or explore all{' '}
         {HR_TOOLS.length} free online HR tools below.
       </p>
@@ -29,22 +29,22 @@ export function NotFoundPage() {
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <Link
           to="/"
-          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-sm font-semibold transition-colors"
+          className="hr-cta-orange inline-flex items-center gap-2 h-11 px-6 rounded-full text-white text-sm font-bold"
         >
           <Home className="w-4 h-4" />
           Back to Home
         </Link>
         <Link
           to="/tools"
-          className="inline-flex items-center gap-2 h-11 px-5 rounded-xl bg-white dark:bg-[#111A2E] border border-slate-300 dark:border-slate-700 text-[#172554] dark:text-white hover:border-[#2563EB] text-sm font-semibold transition-colors"
+          className="inline-flex items-center gap-2 h-11 px-6 rounded-full hr-glass-card text-[#062F2C] dark:text-white hover:border-[#22D3EE] text-sm font-semibold transition-colors"
         >
           <Compass className="w-4 h-4" />
           Browse All {HR_TOOLS.length} Tools
         </Link>
       </div>
 
-      <div className="mt-12 pt-8 border-t border-slate-200/80 dark:border-slate-800 text-left">
-        <p className="text-xs font-semibold text-[#68738A] dark:text-slate-400 mb-3 text-center">
+      <div className="mt-12 pt-8 border-t border-[#0F766E]/15 dark:border-[#14B8A6]/20 text-left">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#0F766E] dark:text-[#D6A84F] mb-3 text-center">
           Popular HR Tools
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -52,10 +52,10 @@ export function NotFoundPage() {
             <Link
               key={tool.slug}
               to={tool.path}
-              className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl bg-white dark:bg-[#131C35] border border-slate-200/80 dark:border-slate-800 hover:border-[#3157D5] text-sm font-semibold text-[#101B3D] dark:text-white transition-colors"
+              className="flex items-center justify-between gap-2 px-4 py-3 rounded-xl hr-glass-card hover:border-[#22D3EE] text-sm font-semibold text-[#062F2C] dark:text-white transition-colors"
             >
               <span>{tool.name}</span>
-              <ArrowLeft className="w-4 h-4 rotate-180 text-[#3157D5] shrink-0" />
+              <ArrowLeft className="w-4 h-4 rotate-180 text-[#14B8A6] shrink-0" />
             </Link>
           ))}
         </div>

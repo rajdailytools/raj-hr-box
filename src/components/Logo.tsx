@@ -6,36 +6,52 @@ interface LogoProps {
 }
 
 export function Logo({ className = '', size = 'md' }: LogoProps) {
-  const iconBox = size === 'sm' ? 'w-8 h-8' : 'w-9 h-9';
-  const textSize = size === 'sm' ? 'text-lg' : 'text-[20px]';
+  const iconSize = size === 'sm' ? 'w-8 h-8' : 'w-10 h-10';
+  const textSize = size === 'sm' ? 'text-lg' : 'text-[22px] sm:text-2xl';
 
   return (
     <Link
       to="/"
-      className={`inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 group focus-visible:rounded-lg ${className}`}
+      className={`inline-flex items-center gap-2 whitespace-nowrap shrink-0 group focus-visible:rounded-lg ${className}`}
       aria-label="RajHRBox Home"
     >
+      {/* Glowing 3-people HR brand mark matching the reference identity */}
       <span
-        className={`${iconBox} rounded-[10px] bg-gradient-to-br from-[#3157D5] to-[#7655D9] flex items-center justify-center shadow-sm transition-transform duration-200 group-hover:scale-[1.03] shrink-0`}
+        className={`${iconSize} flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105`}
         aria-hidden="true"
       >
-        <svg viewBox="0 0 36 36" className="w-5 h-5" fill="none">
-          <circle cx="13.5" cy="13" r="3.8" fill="#FFFFFF" />
-          <path
-            d="M7 25C7 21.4 9.9 18.5 13.5 18.5C17.1 18.5 20 21.4 20 25V26.5H7V25Z"
-            fill="#FFFFFF"
-          />
-          <rect x="22" y="10.5" width="7.5" height="16" rx="2.2" fill="#16B8A6" />
-          <path
-            d="M24 15H27.5M24 18.5H27.5M24 22H26.5"
-            stroke="#FFFFFF"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-          />
+        <svg viewBox="0 0 48 40" className="w-full h-full drop-shadow-[0_2px_10px_rgba(249,115,22,0.45)]" fill="none">
+          <defs>
+            <linearGradient id="hrLeftGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#FCD34D" />
+              <stop offset="100%" stopColor="#F97316" />
+            </linearGradient>
+            <linearGradient id="hrCenterGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#FDE68A" />
+              <stop offset="55%" stopColor="#F59E0B" />
+              <stop offset="100%" stopColor="#EA580C" />
+            </linearGradient>
+            <linearGradient id="hrRightGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#5EEAD4" />
+              <stop offset="100%" stopColor="#0EA5E9" />
+            </linearGradient>
+          </defs>
+          {/* Left person (gold/orange) */}
+          <circle cx="12" cy="14" r="5" fill="url(#hrLeftGrad)" />
+          <path d="M3 32C3 26.5 7 22.5 12 22.5C14.5 22.5 16.7 23.4 18.2 25L15 32H3Z" fill="url(#hrLeftGrad)" />
+          {/* Right person (neon teal/cyan) */}
+          <circle cx="36" cy="14" r="5" fill="url(#hrRightGrad)" />
+          <path d="M45 32C45 26.5 41 22.5 36 22.5C33.5 22.5 31.3 23.4 29.8 25L33 32H45Z" fill="url(#hrRightGrad)" />
+          {/* Center lead person (champagne gold/orange) */}
+          <circle cx="24" cy="11" r="6.2" fill="url(#hrCenterGrad)" />
+          <path d="M12.5 34.5C12.5 27.6 17.6 22 24 22C30.4 22 35.5 27.6 35.5 34.5V36H12.5V34.5Z" fill="url(#hrCenterGrad)" />
         </svg>
       </span>
-      <span className={`font-display font-bold tracking-tight ${textSize} text-[#101B3D] dark:text-white leading-none`}>
-        Raj<span className="text-[#3157D5] dark:text-[#6C8EFF]">HR</span>Box
+      <span className={`font-display font-extrabold tracking-tight ${textSize} text-[#062F2C] dark:text-white leading-none`}>
+        RajHR
+        <span className="bg-gradient-to-r from-[#F5C451] via-[#D6A84F] to-[#F97316] bg-clip-text text-transparent">
+          Box
+        </span>
       </span>
     </Link>
   );

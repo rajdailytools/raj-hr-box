@@ -6,36 +6,39 @@
   --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* RajHRBox Premium Corporate HR Theme */
-  --color-hr-navy: #172554;
-  --color-hr-blue: #2563EB;
-  --color-hr-blue-hover: #1D4ED8;
-  --color-hr-cyan: #06B6D4;
-  --color-hr-emerald: #059669;
-  --color-hr-soft-blue: #DBEAFE;
-  --color-hr-bg-light: #F4F7FC;
-  --color-hr-bg-dark: #0B1220;
-  --color-hr-surface-dark: #111B2E;
-  --color-hr-text: #1E293B;
-  --color-hr-muted: #64748B;
+  /* RajHRBox Official Dark Emerald Futuristic HR Brand Palette */
+  --color-hr-bg: #031B19;
+  --color-hr-forest: #062F2C;
+  --color-hr-card: #07312D;
+  --color-hr-emerald: #0F766E;
+  --color-hr-neon: #14B8A6;
+  --color-hr-cyan: #22D3EE;
+  --color-hr-gold: #D6A84F;
+  --color-hr-orange: #F97316;
+  --color-hr-purple: #7C3AED;
+  --color-hr-muted: #B8D7D1;
 
-  /* Legacy alias mappings so existing components automatically inherit upgraded palette */
-  --color-royal: #2563EB;
-  --color-royal-hover: #1D4ED8;
-  --color-navy: #172554;
-  --color-purple-accent: #06B6D4;
-  --color-teal-accent: #059669;
-  --color-canvas-light: #F4F7FC;
-  --color-canvas-dark: #0B1220;
-  --color-surface-dark: #111B2E;
-  --color-ink: #1E293B;
-  --color-muted: #64748B;
+  /* Legacy alias mappings so existing 18 tool workspaces inherit dark emerald & teal seamlessly */
+  --color-royal: #14B8A6;
+  --color-royal-hover: #0F766E;
+  --color-navy: #062F2C;
+  --color-purple-accent: #7C3AED;
+  --color-teal-accent: #22D3EE;
+  --color-canvas-light: #F0FAF8;
+  --color-canvas-dark: #031B19;
+  --color-surface-dark: #07312D;
+  --color-ink: #0F2E2B;
+  --color-muted: #B8D7D1;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  body {
     overflow-x: clip;
   }
 
@@ -48,18 +51,113 @@
   }
 
   button, a, input, select, textarea {
-    outline-color: #2563EB;
+    outline-color: #14B8A6;
   }
 }
 
 /* Smooth focus rings for keyboard navigation */
 :focus-visible {
-  outline: 2px solid #2563EB;
+  outline: 2px solid #14B8A6;
   outline-offset: 2px;
 }
 
 .dark :focus-visible {
-  outline-color: #06B6D4;
+  outline-color: #22D3EE;
+}
+
+/* Dark emerald atmospheric background with soft teal & gold radial glows */
+.hr-emerald-backdrop {
+  background-color: #F0FAF8;
+  background-image:
+    radial-gradient(ellipse 60% 40% at 85% 0%, rgba(20, 184, 166, 0.12), transparent 65%),
+    radial-gradient(ellipse 50% 35% at 10% 35%, rgba(214, 168, 79, 0.08), transparent 65%);
+}
+
+.dark .hr-emerald-backdrop {
+  background-color: #031B19;
+  background-image:
+    radial-gradient(ellipse 75% 45% at 82% 4%, rgba(20, 184, 166, 0.22), transparent 62%),
+    radial-gradient(ellipse 55% 38% at 14% 28%, rgba(15, 118, 110, 0.24), transparent 65%),
+    radial-gradient(ellipse 45% 32% at 92% 68%, rgba(249, 115, 22, 0.10), transparent 65%),
+    radial-gradient(ellipse 50% 36% at 8% 85%, rgba(34, 211, 238, 0.12), transparent 65%);
+}
+
+/* Glass card surface with subtle reflective top sheen */
+.hr-glass-card {
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96), rgba(240, 250, 248, 0.92));
+  border: 1px solid rgba(15, 118, 110, 0.2);
+  box-shadow: 0 8px 28px -12px rgba(6, 47, 44, 0.14);
+}
+
+.dark .hr-glass-card {
+  background: linear-gradient(155deg, rgba(7, 49, 45, 0.92) 0%, rgba(4, 31, 28, 0.94) 100%);
+  border: 1px solid rgba(20, 184, 166, 0.28);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+    0 12px 32px -12px rgba(0, 0, 0, 0.55);
+}
+
+/* Subtle floating 3D motion */
+@keyframes hr-float {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes hr-glow-pulse {
+  0%, 100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+@keyframes hr-wave-drift {
+  0% {
+    transform: translateX(0%) translateY(0%);
+  }
+  50% {
+    transform: translateX(-3%) translateY(1.5%);
+  }
+  100% {
+    transform: translateX(0%) translateY(0%);
+  }
+}
+
+.animate-hr-float {
+  animation: hr-float 5.5s ease-in-out infinite;
+}
+
+.animate-hr-glow {
+  animation: hr-glow-pulse 4.5s ease-in-out infinite;
+}
+
+.animate-hr-wave {
+  animation: hr-wave-drift 14s ease-in-out infinite;
+}
+
+/* CTA orange button glow */
+.hr-cta-orange {
+  background: linear-gradient(135deg, #F97316 0%, #EA580C 100%);
+  box-shadow: 0 6px 24px -4px rgba(249, 115, 22, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.hr-cta-orange:hover {
+  background: linear-gradient(135deg, #FB923C 0%, #F97316 100%);
+  box-shadow: 0 8px 28px -2px rgba(249, 115, 22, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+/* Hide scrollbars cleanly for swipeable tracks */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Reduced motion support */

@@ -13,12 +13,12 @@ interface StructuredCalculatorPageProps {
 }
 
 const TONE_CLASSES: Record<NonNullable<CalcMetric['tone']>, string> = {
-  default: 'bg-[#F4F7FC] dark:bg-[#0B1220] border-slate-200/80 dark:border-slate-800 text-[#172554] dark:text-white',
-  primary: 'bg-[#DBEAFE]/60 dark:bg-[#2563EB]/15 border-[#2563EB]/25 dark:border-[#2563EB]/30 text-[#172554] dark:text-blue-200',
-  teal: 'bg-emerald-50/90 dark:bg-[#059669]/15 border-[#059669]/25 dark:border-[#059669]/30 text-[#059669] dark:text-emerald-300',
-  purple: 'bg-cyan-50/90 dark:bg-[#06B6D4]/15 border-[#06B6D4]/25 dark:border-[#06B6D4]/30 text-[#0E7490] dark:text-cyan-300',
-  amber: 'bg-amber-50/90 dark:bg-amber-500/15 border-amber-300/60 dark:border-amber-500/30 text-amber-800 dark:text-amber-300',
-  rose: 'bg-rose-50/90 dark:bg-rose-500/15 border-rose-300/60 dark:border-rose-500/30 text-rose-700 dark:text-rose-300',
+  default: 'bg-white/80 dark:bg-[#031B19]/75 border-[#0F766E]/20 dark:border-[#14B8A6]/25 text-[#062F2C] dark:text-white',
+  primary: 'bg-[#14B8A6]/12 dark:bg-[#0F766E]/25 border-[#14B8A6]/35 text-[#062F2C] dark:text-[#22D3EE]',
+  teal: 'bg-emerald-50/90 dark:bg-emerald-950/35 border-emerald-500/30 text-emerald-700 dark:text-emerald-300',
+  purple: 'bg-purple-50/90 dark:bg-purple-950/30 border-purple-500/30 text-purple-700 dark:text-purple-300',
+  amber: 'bg-amber-50/90 dark:bg-amber-950/30 border-amber-400/40 text-amber-800 dark:text-[#FCD34D]',
+  rose: 'bg-rose-50/90 dark:bg-rose-950/30 border-rose-400/40 text-rose-700 dark:text-rose-300',
 };
 
 function buildDefaults(fields: CalcFieldConfig[]): Record<string, string> {
@@ -91,13 +91,13 @@ export function StructuredCalculatorPage({ slug }: StructuredCalculatorPageProps
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
         {/* Input Form Column */}
-        <div className="lg:col-span-5 bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-sm">
-          <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100 dark:border-slate-800">
+        <div className="lg:col-span-5 hr-glass-card rounded-2xl p-5 sm:p-6">
+          <div className="flex items-center justify-between gap-3 pb-4 mb-5 border-b border-[#0F766E]/15 dark:border-[#14B8A6]/20">
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-[#172554] dark:text-white">
+              <h2 className="text-base sm:text-lg font-bold text-[#062F2C] dark:text-white">
                 Calculator Inputs
               </h2>
-              <p className="text-xs text-[#68738A] dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-[#0F2E2B]/70 dark:text-[#B8D7D1]/75 mt-0.5">
                 Results update instantly as you edit values.
               </p>
             </div>
@@ -252,17 +252,17 @@ export function StructuredCalculatorPage({ slug }: StructuredCalculatorPageProps
           ) : (
             <>
               {/* Hero Primary Result Card */}
-              <div className="bg-gradient-to-br from-[#172554] to-[#2563EB] rounded-2xl p-6 sm:p-8 text-white shadow-sm">
+              <div className="bg-gradient-to-br from-[#063E38] via-[#0F766E] to-[#084D47] border border-[#22D3EE]/40 rounded-2xl p-6 sm:p-8 text-white shadow-[0_14px_38px_-14px_rgba(20,184,166,0.5)]">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="text-xs sm:text-sm font-medium text-blue-100">
+                    <p className="text-xs sm:text-sm font-semibold text-[#B8D7D1]">
                       {result.primaryLabel}
                     </p>
-                    <p className="mt-1.5 text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums break-words">
+                    <p className="mt-1.5 text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums break-words text-[#FCD34D]">
                       {result.primaryValue}
                     </p>
                     {result.primarySubtext && (
-                      <p className="mt-2 text-xs sm:text-sm text-blue-100/90 tabular-nums">
+                      <p className="mt-2 text-xs sm:text-sm text-[#EAF6F4]/90 tabular-nums">
                         {result.primarySubtext}
                       </p>
                     )}
@@ -311,33 +311,33 @@ export function StructuredCalculatorPage({ slug }: StructuredCalculatorPageProps
 
               {/* Detailed Calculation Breakdown Table */}
               {result.breakdown.length > 0 && (
-                <div className="bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
-                  <div className="px-5 sm:px-6 py-4 border-b border-slate-100 dark:border-slate-800">
-                    <h3 className="text-sm sm:text-base font-bold text-[#172554] dark:text-white">
+                <div className="hr-glass-card rounded-2xl overflow-hidden">
+                  <div className="px-5 sm:px-6 py-4 border-b border-[#0F766E]/15 dark:border-[#14B8A6]/20">
+                    <h3 className="text-sm sm:text-base font-bold text-[#062F2C] dark:text-white">
                       Detailed Calculation Breakdown
                     </h3>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
-                      <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      <tbody className="divide-y divide-[#0F766E]/10 dark:divide-[#14B8A6]/15">
                         {result.breakdown.map((row, idx) => (
                           <tr
                             key={`${row.label}-${idx}`}
                             className={
                               row.highlight
-                                ? 'bg-[#DBEAFE]/40 dark:bg-[#2563EB]/10 font-semibold'
+                                ? 'bg-[#14B8A6]/12 dark:bg-[#14B8A6]/15 font-semibold'
                                 : ''
                             }
                           >
-                            <td className="px-5 sm:px-6 py-3.5 text-[#1E293B] dark:text-slate-200">
+                            <td className="px-5 sm:px-6 py-3.5 text-[#062F2C] dark:text-[#EAF6F4]">
                               <div>{row.label}</div>
                               {row.note && (
-                                <div className="text-xs font-normal text-[#68738A] dark:text-slate-400">
+                                <div className="text-xs font-normal text-[#0F2E2B]/70 dark:text-[#B8D7D1]/75">
                                   {row.note}
                                 </div>
                               )}
                             </td>
-                            <td className="px-5 sm:px-6 py-3.5 text-right font-mono tabular-nums text-[#172554] dark:text-white whitespace-nowrap">
+                            <td className="px-5 sm:px-6 py-3.5 text-right font-mono tabular-nums text-[#062F2C] dark:text-white whitespace-nowrap">
                               {row.value}
                             </td>
                           </tr>
@@ -350,7 +350,7 @@ export function StructuredCalculatorPage({ slug }: StructuredCalculatorPageProps
 
               {/* Optional Explanation Note */}
               {result.explanation && (
-                <div className="bg-white dark:bg-[#111A2E] rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 text-sm text-[#68738A] dark:text-slate-300 leading-relaxed">
+                <div className="hr-glass-card rounded-2xl p-5 text-sm text-[#0F2E2B]/80 dark:text-[#B8D7D1]/90 leading-relaxed">
                   {result.explanation}
                 </div>
               )}
